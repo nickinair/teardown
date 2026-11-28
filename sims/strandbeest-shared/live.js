@@ -4,6 +4,7 @@
 // drag, wheel or key hands control to the visitor, and 25 s of quiet hands it back. Wind drives the crank here too:
 // theta is integrated frame by frame, and the console reads its last seconds from a short history.
 import {createMobile} from '../kit/mobile.js';
+import {createGlGuard} from '../kit/glguard.js';
 import {warmComposer} from '../kit/warm.js';
 import {legAt, legZ, phaseOf, S, STRIDE} from './beast.js';
 import {createConsole, VIEW_KEYS, VIEW_LABEL, WIND_MAX} from './console.js';
@@ -89,6 +90,7 @@ export function runLive() {
     {samples: 8, shadow: 4096, blur: 20, radius: 7, ao: 16, pcf: false, grains: 9000, pr: 2},
     {samples: 4, shadow: 2048, blur: 10, radius: 5, ao: 8, pcf: false, grains: 6000, pr: 1.5},
     {samples: 0, shadow: 1024, blur: 6, radius: 2, ao: 0, pcf: true, grains: 3000, pr: 1.1},
+    {samples: 0, shadow: 1024, blur: 6, radius: 2, ao: 0, pcf: true, grains: 3000, pr: 1},
   ];
   const light = matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) < 700;
   let tier = light ? 2 : 0;
@@ -323,6 +325,14 @@ export function runLive() {
   };
 
   // ------------------------------------------------------------ the frame
+  // frame-rate steps stop at the old lowest tier; the no-MSAA one below it is for a GPU that draws nothing
+  const PERF_LAST = TIERS.length - 2;
+  const guard = createGlGuard({renderer: st.renderer, canvas, step: () => {
+    if (tier >= TIERS.length - 1) return false;
+    tier++;
+    applyTier();
+    return true;
+  }});
   startTour();
   let last = performance.now();
   const perf = {n: 0, sum: 0, slow: 0, age: 0};
@@ -332,7 +342,7 @@ export function runLive() {
     last = now;
     T += dt;
     // quality steps down after a 0.5 s window slower than 45 fps (two in a row once the page has settled)
-    if (tier < TIERS.length - 1) {
+    if (tier < PERF_LAST) {
       perf.age += dt;
       if (perf.age > 0.4) {
         perf.sum += dt;
@@ -428,6 +438,7 @@ export function runLive() {
     if (tier > 0 && odd) ui.pointer(cursor);
     else frameConsole(simT, {view, since, iso, cursor, labelStart: isoOnAt, trace: tr.on ? 1 : 0, dist});
 
+    guard.after();
     mob.tick(T, () => {
       const rps = paused ? 0 : rpsAt(wind) * ss(0.3, 1.5, wind);
       let feet = 0;

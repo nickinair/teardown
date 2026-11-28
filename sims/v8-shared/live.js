@@ -4,6 +4,7 @@
 // drag, a zoom on the wheel, H to hide the overlay. Left alone it plays the film's script as an auto tour with the
 // operator's cursor, looped; a click, drag, wheel or key hands control to the visitor, 25 s of quiet hands it back.
 import {createMobile} from '../kit/mobile.js';
+import {createGlGuard} from '../kit/glguard.js';
 import {warmComposer} from '../kit/warm.js';
 import {CAMS, createConsole, CUTS, LABEL, OVERLAYS, RPM_MAX, STROKE_ZH} from './console.js';
 import {makeConsoleFrame, makeCursor, rpmAt, trackAt, camAt, camName, DURATION, SCRIPT, VIEW_FN} from './film.js';
@@ -99,6 +100,7 @@ export function runLive() {
     {samples: 8, ao: true, shadow: 4096, pr: 2},
     {samples: 4, ao: false, shadow: 2048, pr: 1.5},
     {samples: 2, ao: false, shadow: 1024, pr: 1},
+    {samples: 0, ao: false, shadow: 1024, pr: 1},
   ];
   const light = matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) < 700;
   let tier = light ? 2 : 0;
@@ -308,6 +310,14 @@ export function runLive() {
   );
 
   // ------------------------------------------------------------ the frame
+  // frame-rate steps stop at the old lowest tier; the no-MSAA one below it is for a GPU that draws nothing
+  const PERF_LAST = TIERS.length - 2;
+  const guard = createGlGuard({renderer: st.renderer, canvas, step: () => {
+    if (tier >= TIERS.length - 1) return false;
+    tier++;
+    applyTier();
+    return true;
+  }});
   startTour();
   let last = performance.now();
   const perf = {n: 0, sum: 0, slow: 0, age: 0};
@@ -315,7 +325,7 @@ export function runLive() {
     const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
     last = now;
     T += dt;
-    if (tier < TIERS.length - 1) {
+    if (tier < PERF_LAST) {
       perf.age += dt;
       if (perf.age > 0.6) {
         perf.sum += dt;
@@ -392,6 +402,7 @@ export function runLive() {
       since,
       live: {solo, overlays: {...ov}, cut, paused, playText: playText(PLAYS[playI]), playK: playI / (PLAYS.length - 1)},
     });
+    guard.after();
     mob.tick(T, () => {
       const ps = psi(cyl, th);
       const ph = ((ps % 720) + 720) % 720;

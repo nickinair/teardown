@@ -4,9 +4,11 @@
 // update(s) redraws every live part from the frame's state.
 export const C = {ink: '#2a2521', mute: '#9b8f80', faint: '#d9cdbb', line: '#eadfcd', panel: 'rgba(252,249,244,.95)', or: '#e3562a', green: '#2fa36b', blue: '#3c79a8'};
 export const VIEWS = ['hero', 'front', 'plan', 'top', 'gearbox', 'sidetube'];
-export const VIEW_LABEL = {hero: 'HERO', front: 'FRONT', plan: 'PLAN', top: 'TOP ¾', gearbox: 'GEARBOX', sidetube: 'SIDE TUBE'};
+export const VIEW_LABEL = {hero: '总览', front: '正面', plan: '平面', top: '俯视 ¾', gearbox: '齿轮箱', sidetube: '侧管'};
+const tw = (s) => [...s].reduce((a, c) => a + (c.charCodeAt(0) > 0x2e80 ? 1.7 : 1), 0);
+
 export const DISPLAY = ['labels', 'section', 'xray', 'exploded', 'fuselage', 'orbit'];
-export const DISPLAY_LABEL = {labels: 'LABELS', section: 'SECTION', xray: 'X-RAY PLATE', exploded: 'EXPLODED', fuselage: 'FUSELAGE', orbit: 'ORBIT'};
+export const DISPLAY_LABEL = {labels: '标注', section: '剖面', xray: '透视底板', exploded: '爆炸图', fuselage: '机身', orbit: '环绕'};
 const CSS = `
 #app{font-family:Inter,system-ui,sans-serif;color:${C.ink};-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
 .ui{position:absolute;inset:0;pointer-events:none}
@@ -51,14 +53,14 @@ export function createConsole(app) {
   add(`<div style="position:absolute;left:0;top:0;width:160px;height:89px;background:${C.or}"></div>`);
   add(`<svg style="position:absolute;left:26px;top:30px" width="46" height="28"><g fill="#fff"><path d="M6 0h7L7 28H0z"/><path d="M19 0h7l-6 28h-7z"/><path d="M32 0h7l-6 28h-7z"/></g><circle cx="43" cy="25" r="3" fill="#fff"/></svg>`);
   add(`<div class="mo" style="position:absolute;left:85px;top:35px;color:#fff;font-size:16px;font-weight:600;letter-spacing:4px">337</div>`);
-  add(`<div class="sm" style="position:absolute;left:182px;top:22px;letter-spacing:2.4px">GENERAL AVIATION</div>`);
-  add(`<div style="position:absolute;left:181px;top:37px;font-size:33px;font-weight:700;letter-spacing:-.6px;line-height:1">Cessna 337 Skymaster <span style="color:${C.or};font-weight:400">/</span></div>`);
-  add(`<div class="mo" style="position:absolute;left:182px;top:77px;font-size:11.2px;letter-spacing:2.2px;color:#6d6357">MAIN LANDING GEAR / RETRACTION MECHANISM</div>`);
-  add(`<div class="sm" style="position:absolute;left:1087px;top:49px;letter-spacing:2.6px;font-size:9.6px">TWIN ENGINE · CENTRELINE THRUST</div>`);
+  add(`<div class="sm" style="position:absolute;left:182px;top:22px;letter-spacing:2.4px">通用航空</div>`);
+  add(`<div style="position:absolute;left:181px;top:37px;font-size:33px;font-weight:700;letter-spacing:-.6px;line-height:1">塞斯纳 337 空中霸王 <span style="color:${C.or};font-weight:400">/</span></div>`);
+  add(`<div class="mo" style="position:absolute;left:182px;top:77px;font-size:11.2px;letter-spacing:2.2px;color:#6d6357">主起落架 / 收放机构</div>`);
+  add(`<div class="sm" style="position:absolute;right:258px;top:49px;letter-spacing:2.6px;font-size:9.6px">双发动机 · 中心线推力</div>`);
   add(`<div class="mo" style="position:absolute;left:1352px;top:47px;color:${C.or};font-size:12px;letter-spacing:-1px">//////</div>`);
   add(`<div style="position:absolute;left:1418px;top:34px;color:${C.or};font-size:39px;font-weight:700;letter-spacing:-.8px;line-height:1">337</div>`);
   add(`<div style="position:absolute;left:1500px;top:33px;width:1px;height:44px;background:${C.faint}"></div>`);
-  add(`<div class="sm" style="position:absolute;left:1516px;top:34px;line-height:14px;letter-spacing:2.2px">PUSH<br>PULL<br>PERFORM</div>`);
+  add(`<div class="sm" style="position:absolute;left:1516px;top:34px;line-height:14px;letter-spacing:2.2px">前拉<br>后推<br>布局</div>`);
   {
     let h = '';
     for (let r = 0; r < 3; r++) for (let c = 0; c < 12; c++) h += `<path d="M${c * 25.5 + 4} ${r * 25.5}v8M${c * 25.5} ${r * 25.5 + 4}h8" stroke="${C.or}" stroke-width="1.1" opacity=".75"/>`;
@@ -66,7 +68,7 @@ export function createConsole(app) {
   }
 
   // ------------------------------------------------------------ 01 mechanism state
-  panel(28, 126, 282, 254, 'MECHANISM STATE', '01');
+  panel(28, 126, 282, 254, '机构状态', '01');
   const chip = add(`<div style="position:absolute;left:42px;top:166px;width:13px;height:24px;border-radius:2px"></div>`);
   const stTitle = add(`<div style="position:absolute;left:66px;top:164px;font-size:15px;font-weight:600"></div>`);
   const stSub = add(`<div class="sm" style="position:absolute;left:67px;top:183px"></div>`);
@@ -74,9 +76,9 @@ export function createConsole(app) {
   const sch = add(`<svg style="position:absolute;left:42px;top:214px" width="254" height="156"></svg>`);
 
   // ------------------------------------------------------------ 02 flight
-  panel(28, 394, 282, 232, 'FLIGHT', '02');
+  panel(28, 394, 282, 232, '飞行', '02');
   const fl = add(`<svg style="position:absolute;left:42px;top:430px" width="254" height="70"></svg>`);
-  const bars = ['HEIGHT', 'GEAR', 'STROKE'].map((n, i) => {
+  const bars = ['高度', '转角', '行程'].map((n, i) => {
     const y = 508 + i * 23;
     add(`<div class="sm" style="position:absolute;left:42px;top:${y}px">${n}</div>`);
     add(`<div style="position:absolute;left:97px;top:${y + 4}px;width:134px;height:4px;background:#efe6d8;border-radius:2px"></div>`);
@@ -85,15 +87,15 @@ export function createConsole(app) {
     return {f, v};
   });
   add(`<div style="position:absolute;left:42px;top:578px;width:254px;height:1px;background:${C.line}"></div>`);
-  add(`<div class="sm" style="position:absolute;left:42px;top:596px">WHEEL</div>`);
+  add(`<div class="sm" style="position:absolute;left:42px;top:596px">机轮</div>`);
   const wheelIcon = add(`<svg style="position:absolute;left:274px;top:590px" width="22" height="22"><g data-r><circle cx="11" cy="11" r="9" fill="none" stroke="${C.blue}" stroke-width="1.5"/><path d="M11 11V2M11 11l7.8 4.5M11 11l-7.8 4.5" stroke="${C.blue}" stroke-width="1.4"/><circle cx="11" cy="11" r="2.4" fill="${C.blue}"/></g></svg>`);
 
   // ------------------------------------------------------------ 03 system overview
-  panel(1313, 126, 258, 210, 'SYSTEM OVERVIEW', '03');
-  add(`<div class="mo" style="position:absolute;left:1327px;top:163px;font-size:10.5px;font-weight:700;letter-spacing:1.6px">MAIN LANDING GEAR</div>`);
-  add(`<div class="mo" style="position:absolute;left:1327px;top:183px;width:232px;font-size:9.4px;line-height:1.75;color:#5f564b">One hydraulic actuator, a single rack and pinion, and a universal joint at each end of the output shaft. The side tubes spin; they never swing.</div>`);
+  panel(1313, 126, 258, 210, '系统概览', '03');
+  add(`<div class="mo" style="position:absolute;left:1327px;top:163px;font-size:10.5px;font-weight:700;letter-spacing:1.6px">主起落架</div>`);
+  add(`<div class="mo" style="position:absolute;left:1327px;top:183px;width:232px;font-size:9.4px;line-height:1.75;color:#5f564b">一个液压作动筒、一副齿条齿轮，输出轴两端各接一个万向节。两侧的管子只绕自身轴线转动，从不摆动。</div>`);
   add(`<div style="position:absolute;left:1327px;top:276px;width:232px;height:1px;background:${C.line}"></div>`);
-  [['1', 'ACTUATOR'], ['2', 'LEGS'], ['180°', 'SWEEP']].forEach(([v, n], i) => {
+  [['1', '作动筒'], ['2', '支柱'], ['180°', '转角']].forEach(([v, n], i) => {
     const x = 1327 + i * 85;
     if (i) add(`<div style="position:absolute;left:${x - 8}px;top:286px;width:1px;height:38px;background:${C.line}"></div>`);
     add(`<div style="position:absolute;left:${x}px;top:288px;font-size:20px;font-weight:700">${v}</div>`);
@@ -102,15 +104,15 @@ export function createConsole(app) {
 
   // ------------------------------------------------------------ 04 sequence, 05 views, 06 display
   const btn = {};
-  panel(1313, 353, 258, 82, 'SEQUENCE', '04');
+  panel(1313, 353, 258, 82, '流程', '04');
   add(`<div style="position:absolute;left:1327px;top:390px;width:230px;height:30px;border-radius:5px;background:#efe6d8"></div>`);
-  btn.takeoff = add(`<div class="bt" style="left:1330px;top:393px;width:112px;height:24px;border:none;background:transparent">TAKEOFF</div>`);
-  btn.landing = add(`<div class="bt" style="left:1442px;top:393px;width:112px;height:24px;border:none;background:transparent">LANDING</div>`);
+  btn.takeoff = add(`<div class="bt" style="left:1330px;top:393px;width:112px;height:24px;border:none;background:transparent">起飞</div>`);
+  btn.landing = add(`<div class="bt" style="left:1442px;top:393px;width:112px;height:24px;border:none;background:transparent">着陆</div>`);
   const btnRow = (keys, labels, x0, y, wmax = 230) => {
     let x = x0;
     let yy = y;
     for (const k of keys) {
-      const w = Math.round(labels[k].length * 7.1 + 22);
+      const w = Math.round(tw(labels[k]) * 7.1 + 22);
       if (x + w > x0 + wmax) {
         x = x0;
         yy += 31;
@@ -119,13 +121,13 @@ export function createConsole(app) {
       x += w + 6;
     }
   };
-  panel(1313, 450, 258, 107, 'VIEWS', '05');
+  panel(1313, 450, 258, 107, '视角', '05');
   btnRow(VIEWS, VIEW_LABEL, 1327, 487);
-  panel(1313, 572, 258, 138, 'DISPLAY', '06');
+  panel(1313, 572, 258, 138, '显示', '06');
   btnRow(DISPLAY, DISPLAY_LABEL, 1327, 609);
 
   // ------------------------------------------------------------ 07 gear operation
-  panel(430, 752, 740, 108, 'GEAR OPERATION', '07');
+  panel(430, 752, 740, 108, '起落架操作', '07');
   btn.play = add(`<div class="bt" style="left:445px;top:795px;width:44px;height:44px;border-radius:50%;border:none;background:${C.or};color:#fff;font-size:15px"></div>`);
   const opFrom = add(`<div class="sm" style="position:absolute;left:506px;top:791px"></div>`);
   const opPhase = add(`<div class="mo" style="position:absolute;left:506px;width:500px;top:790px;text-align:center;font-size:9.6px;font-weight:700;letter-spacing:1.6px;color:${C.or}"></div>`);
@@ -135,7 +137,7 @@ export function createConsole(app) {
   const tlFill = add(`<div style="position:absolute;left:${TL.x}px;top:820px;height:3px;background:${C.or};border-radius:2px"></div>`);
   const tlKnob = add(`<div style="position:absolute;top:814px;width:15px;height:15px;margin-left:-7.5px;border-radius:50%;background:#fff;border:2px solid ${C.or};box-sizing:border-box"></div>`);
   const tlTime = add(`<div class="mo" style="position:absolute;left:506px;top:834px;font-size:9.6px;color:${C.mute};letter-spacing:1px"></div>`);
-  add(`<div class="sm" style="position:absolute;left:1029px;top:805px">SPEED</div>`);
+  add(`<div class="sm" style="position:absolute;left:1029px;top:805px">速度</div>`);
   const SP = {x: 1031, w: 92};
   add(`<div style="position:absolute;left:${SP.x}px;top:823px;width:${SP.w}px;height:3px;background:#efe6d8;border-radius:2px"></div>`);
   const spFill = add(`<div style="position:absolute;left:${SP.x}px;top:823px;height:3px;background:${C.or};border-radius:2px"></div>`);
@@ -143,13 +145,13 @@ export function createConsole(app) {
   const spVal = add(`<div class="mo" style="position:absolute;left:1128px;top:818px;font-size:10px;font-weight:700"></div>`);
 
   // ------------------------------------------------------------ footer and floor notes
-  add(`<div class="sm" style="position:absolute;left:27px;top:882px;letter-spacing:2.2px">MECHANISM STUDY &nbsp;·&nbsp; PROCEDURAL MODEL &nbsp;·&nbsp; SINGLE DEGREE OF FREEDOM</div>`);
-  add(`<div class="sm" style="position:absolute;right:28px;top:882px;letter-spacing:2.2px">BUILT FROM THE TRACED PLATE <span style="color:${C.or}">//////</span></div>`);
+  add(`<div class="sm" style="position:absolute;left:27px;top:882px;letter-spacing:2.2px">机构研究 &nbsp;·&nbsp; 程序化建模 &nbsp;·&nbsp; 单自由度</div>`);
+  add(`<div class="sm" style="position:absolute;right:28px;top:882px;letter-spacing:2.2px">依据描摹图纸建模 <span style="color:${C.or}">//////</span></div>`);
   const notes = add(`<div style="position:absolute;inset:0"></div>`);
-  notes.innerHTML = `<div class="sm" style="position:absolute;left:367px;top:658px;line-height:16px;letter-spacing:2px">RIGHT MAIN GEAR<br>SHOWN (TYPICAL)</div>
+  notes.innerHTML = `<div class="sm" style="position:absolute;left:367px;top:658px;line-height:16px;letter-spacing:2px">图示为右主起落架<br>（左右对称）</div>
     <svg style="position:absolute;left:752px;top:658px" width="48" height="10"><path d="M0 5h40" stroke="${C.mute}" stroke-width="1.2"/><path d="M40 1l7 4-7 4z" fill="${C.mute}"/></svg>
-    <div class="sm" style="position:absolute;left:768px;top:677px">FWD</div>
-    <div class="sm" style="position:absolute;left:912px;top:682px;line-height:16px;letter-spacing:2px"><span style="color:${C.mute}">//////</span><br>MAIN LANDING GEAR<br>REV B</div>
+    <div class="sm" style="position:absolute;left:768px;top:677px">机头方向</div>
+    <div class="sm" style="position:absolute;left:912px;top:682px;line-height:16px;letter-spacing:2px"><span style="color:${C.mute}">//////</span><br>主起落架<br>B 版</div>
     <div style="position:absolute;left:1046px;top:690px;font-size:28px;font-weight:700;color:rgba(155,143,128,.25)">337</div>
     <svg style="position:absolute;left:398px;top:162px" width="90" height="80"><path d="M0 80V0h80" fill="none" stroke="${C.or}" stroke-width="1" stroke-dasharray="3 3" opacity=".6"/></svg>
     <svg style="position:absolute;left:1088px;top:606px" width="80" height="80"><path d="M80 0v76H0" fill="none" stroke="${C.or}" stroke-width="1" stroke-dasharray="3 3" opacity=".6"/></svg>`;
@@ -192,15 +194,15 @@ export function createConsole(app) {
         const d = s.stroke;
         const rx = 92 - d * 52;
         const th = s.stroke * Math.PI;
-        let h = `<text x="2" y="10" font-size="7.4" letter-spacing="1" fill="${C.mute}" font-family="JetBrains Mono">ACTUATOR</text>`;
+        let h = `<text x="2" y="10" font-size="7.4" letter-spacing="1" fill="${C.mute}" font-family="JetBrains Mono">作动筒</text>`;
         h += `<rect x="2" y="18" width="${rx - 8}" height="17" rx="8" fill="#fbf8f2" stroke="${C.ink}" stroke-width="1.2"/>`;
         h += `<line x1="${rx - 8}" x2="${rx + 2}" y1="26.5" y2="26.5" stroke="${C.ink}" stroke-width="1.6"/><rect x="${rx}" y="14" width="7" height="27" fill="${C.or}"/>`;
         h += `<line x1="0" x2="250" y1="36.5" y2="36.5" stroke="${C.ink}" stroke-width="1"/>`;
         h += `<rect x="${rx - 70}" y="40" width="96" height="7" fill="#fbf8f2" stroke="${C.ink}" stroke-width="1"/>`;
         for (let i = 0; i < 16; i++) h += `<line x1="${rx - 68 + i * 6}" x2="${rx - 68 + i * 6}" y1="47" y2="51" stroke="${C.ink}" stroke-width=".9"/>`;
-        h += `<text x="24" y="72" font-size="7.4" letter-spacing="1" fill="${C.mute}" font-family="JetBrains Mono">RACK</text><text x="134" y="76" font-size="7.4" letter-spacing="1" fill="${C.mute}" font-family="JetBrains Mono">PINION</text>`;
+        h += `<text x="24" y="72" font-size="7.4" letter-spacing="1" fill="${C.mute}" font-family="JetBrains Mono">齿条</text><text x="134" y="76" font-size="7.4" letter-spacing="1" fill="${C.mute}" font-family="JetBrains Mono">小齿轮</text>`;
         h += `<g transform="translate(108 70) rotate(${((th * 180) / Math.PI).toFixed(1)})"><circle r="17" fill="none" stroke="${C.ink}" stroke-width="1.1"/>${Array.from({length: 16}, (_, i) => `<line x1="0" y1="-17" x2="0" y2="-20.5" stroke="${C.ink}" stroke-width="1" transform="rotate(${i * 22.5})"/>`).join('')}<path d="M-12 -12L12 12M12 -12L-12 12" stroke="${C.ink}" stroke-width="1"/></g>`;
-        h += `<text x="96" y="104" font-size="7.4" letter-spacing="1" fill="${C.mute}" font-family="JetBrains Mono">SHAFT</text><text x="220" y="100" font-size="7.4" letter-spacing="1" fill="${C.mute}" font-family="JetBrains Mono">LEG</text>`;
+        h += `<text x="96" y="104" font-size="7.4" letter-spacing="1" fill="${C.mute}" font-family="JetBrains Mono">输出轴</text><text x="220" y="100" font-size="7.4" letter-spacing="1" fill="${C.mute}" font-family="JetBrains Mono">支柱</text>`;
         h += `<line x1="108" x2="108" y1="88" y2="150" stroke="${C.mute}" stroke-width=".8" stroke-dasharray="3 3"/>`;
         // the legs from the front: a stub out, then the leg down, folding up as the tube turns
         const leg = (sx) => {

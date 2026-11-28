@@ -197,13 +197,13 @@ export function makeCursor(ui) {
 
 // ------------------------------------------------------------ console data for a frame
 const CALLS = [
-  {name: 'SAIL ARRAY', sub: '10 SAILS · 0.9 m² EACH', pt: (B) => [6, 66, B.zs(6)]},
-  {name: 'CRANKSHAFT', sub: '10 THROWS · 36° APART', pt: (B) => [0, 0, B.zs(8)]},
-  {name: 'JANSEN LEG', sub: '11 BARS · 1 CRANK · NO MOTOR', pt: (B, th) => {
+  {name: '帆阵', sub: '10 面帆 · 每面 0.9 m²', pt: (B) => [6, 66, B.zs(6)]},
+  {name: '曲轴', sub: '10 个曲拐 · 相隔 36°', pt: (B) => [0, 0, B.zs(8)]},
+  {name: '扬森腿', sub: '11 根杆 · 1 个曲柄 · 无电机', pt: (B, th) => {
     const J = legAt(3, 0, th);
     return [(J.C[0] + J.E[0]) / 2, (J.C[1] + J.E[1]) / 2, legZ(3, 0)];
   }},
-  {name: 'RUBBER FOOT', sub: 'ON THE SAND FOR 155° OF CRANK', pt: (B, th) => [legAt(1, 0, th).F[0], legAt(1, 0, th).F[1], legZ(1, 0)]},
+  {name: '橡胶脚', sub: '曲柄每转有 155° 着地', pt: (B, th) => [legAt(1, 0, th).F[0], legAt(1, 0, th).F[1], legZ(1, 0)]},
 ];
 const CALL_VIEWS = {cine: 1, front: 1, side: 0, leg: 0, top: 0};
 const FILM_SRC = {thetaAt: (t) => thetaAt(t), windAt: (t) => windAt(t)};

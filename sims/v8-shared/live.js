@@ -3,10 +3,11 @@
 // the firing order to pick the tracked cylinder, PAUSE and ±15°, the engine speed and playback sliders, an orbit you
 // drag, a zoom on the wheel, H to hide the overlay. Left alone it plays the film's script as an auto tour with the
 // operator's cursor, looped; a click, drag, wheel or key hands control to the visitor, 25 s of quiet hands it back.
+import {createMobile} from '../kit/mobile.js';
 import {warmComposer} from '../kit/warm.js';
-import {CAMS, createConsole, CUTS, OVERLAYS, RPM_MAX} from './console.js';
+import {CAMS, createConsole, CUTS, LABEL, OVERLAYS, RPM_MAX, STROKE_ZH} from './console.js';
 import {makeConsoleFrame, makeCursor, rpmAt, trackAt, camAt, camName, DURATION, SCRIPT, VIEW_FN} from './film.js';
-import {CYL, ORDER} from './kin.js';
+import {CYL, ORDER, pressure, psi, STROKES} from './kin.js';
 import {createV8Stage} from './stage.js';
 
 const W = 1600;
@@ -22,7 +23,7 @@ const ss = (a, b, t) => smoother((t - a) / (b - a));
 const wrap = (d) => ((((d + 180) % 360) + 360) % 360) - 180;
 // playback steps: the film runs at 1/20
 const PLAYS = [1 / 60, 1 / 40, 1 / 20, 1 / 10, 1 / 5, 1 / 2, 1];
-const playText = (p) => (p >= 1 ? '1× SPEED' : `1 / ${Math.round(1 / p)} SPEED`);
+const playText = (p) => (p >= 1 ? '1× 实速' : `1/${Math.round(1 / p)} 慢放`);
 
 const CSS = (top) => `
 html,body{background:#ecedef;overflow:hidden}
@@ -54,6 +55,44 @@ export function runLive() {
   const ui = createConsole(app);
   const tourCursor = makeCursor(ui);
   const frameConsole = makeConsoleFrame(ui, st);
+  const items = (keys) => keys.map((k) => [k, LABEL[k]]);
+  const mob = createMobile({
+    app,
+    canvas,
+    ui,
+    theme: {bg: '#ecedef', panel: '#f8f8f9', chip: 'rgba(255,255,255,.86)', ink: '#16181b', mute: '#6f747b', line: '#dcdee2', accent: '#d6182b'},
+    crop: {cx: 750, cy: 510, w: 860},
+    pageTitle: 'V8 四冲程发动机 · 拆解',
+    eyebrow: '拆解 01 · 内燃机',
+    title: 'V8 四冲程发动机',
+    sub: '90° 交叉平面曲轴 · 点火顺序 1-8-4-3-6-5-7-2 · 5.8 L',
+    readouts: [
+      {key: 'rpm', label: '发动机转速 · 转/分', hot: true},
+      {key: 'bar', label: '燃烧室压力 · bar'},
+      {key: 'stroke', label: '跟踪气缸 · 当前冲程'},
+      {key: 'crank', label: '该缸点火后转角 · 0–720°'},
+    ],
+    sliders: [
+      {key: 'rpm', label: '发动机转速', min: 300, max: RPM_MAX, step: 100, set: (v) => (takeOver(), (rpmTarget = v))},
+      {key: 'play', label: '播放速度', min: 0, max: PLAYS.length - 1, step: 1, set: (v) => (takeOver(), (playI = v))},
+    ],
+    groups: [
+      {title: '视角', items: items(CAMS)},
+      {title: '剖切方式', items: items(CUTS)},
+      {title: '叠加显示', toggle: true, items: items(OVERLAYS)},
+      {title: '跟踪气缸 · 按点火顺序', compact: true, items: ORDER.map((c) => [`c${c}`, `${c}`, () => {
+        takeOver();
+        cyl = c;
+        if (view === 'cyl') viewAt = T - 0.01;
+      }])},
+      {title: '曲轴', items: [['pause', '暂停'], ['back', '−15°'], ['fwd', '+15°']]},
+    ],
+    about: `<p>四冲程发动机的每个气缸都按 <b>进气 → 压缩 → 做功 → 排气</b> 循环，曲轴转两圈（720°）走完一轮。凸轮轴以曲轴一半的转速开关气门。</p>
+      <p>这台 V8 把 8 个气缸分成夹角 90° 的两列。交叉平面曲轴的 4 个曲柄销相隔 90°，按 1-8-4-3-6-5-7-2 的顺序点火，所以曲轴每转 90° 就有一缸做功，输出很平顺。</p>
+      <p>画面上的每个数字都和零件的运动出自同一个公式：活塞位置 s = r·cos φ + √(L² − r² sin²φ)。点上面的气缸编号，就能跟踪那一缸的压力和气门。</p>
+      <dl><dt>缸径 × 行程</dt><dd>101.6 × 89 mm</dd><dt>连杆长度</dt><dd>145 mm</dd><dt>压缩比</dt><dd>10.2 : 1</dd><dt>排量</dt><dd>8 × 0.72 L ≈ 5.8 L</dd></dl>`,
+    toggleTour: () => tourChip.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true})),
+  });
 
   // ------------------------------------------------------------ quality tiers
   const TIERS = [
@@ -66,8 +105,8 @@ export function runLive() {
   let scale = 1;
   const fit = () => {
     const h = innerHeight - top;
-    scale = Math.min(innerWidth / W, h / H);
-    app.style.transform = `translate(${(innerWidth - W * scale) / 2}px, ${top + (h - H * scale) / 2}px) scale(${scale})`;
+    scale = mob.place(W, H) || Math.min(innerWidth / W, h / H);
+    if (!mob.on) app.style.transform = `translate(${(innerWidth - W * scale) / 2}px, ${top + (h - H * scale) / 2}px) scale(${scale})`;
     st.resize(W, H, clamp((devicePixelRatio || 1) * scale, 0.75, TIERS[tier].pr));
   };
   const applyTier = () => {
@@ -87,7 +126,7 @@ export function runLive() {
   ui.root.appendChild(tourChip);
   const note = document.createElement('div');
   note.className = 'turn';
-  note.textContent = 'Turn your phone sideways for the full console';
+  note.textContent = '横屏可查看完整控制台';
   document.body.appendChild(note);
 
   // ------------------------------------------------------------ state
@@ -353,9 +392,26 @@ export function runLive() {
       since,
       live: {solo, overlays: {...ov}, cut, paused, playText: playText(PLAYS[playI]), playK: playI / (PLAYS.length - 1)},
     });
+    mob.tick(T, () => {
+      const ps = psi(cyl, th);
+      const ph = ((ps % 720) + 720) % 720;
+      const active = {pause: paused};
+      for (const k of CAMS) active[k] = view === k;
+      for (const k of CUTS) active[k] = cut === k;
+      for (const k of OVERLAYS) active[k] = !!ov[k];
+      for (const c of ORDER) active[`c${c}`] = c === cyl;
+      const bar = pressure(ps);
+      return {
+        tour: AP.on,
+        readouts: {rpm: String(Math.round(rpm)), bar: bar < 10 ? bar.toFixed(1) : String(Math.round(bar)), stroke: `第 ${cyl} 缸 · ${STROKE_ZH[STROKES[Math.floor(ph / 180)]]}`, crank: `${Math.round(ph)}°`},
+        active,
+        labels: {pause: paused ? '▶ 继续' : '❚❚ 暂停'},
+        sliders: {rpm: [rpmTarget, `${Math.round(rpmTarget)} 转/分`], play: [playI, playText(PLAYS[playI])]},
+      };
+    });
     if (tourChip.classList.contains('on') !== AP.on || !tourChip.firstChild) {
       tourChip.classList.toggle('on', AP.on);
-      tourChip.innerHTML = AP.on ? '<i></i>AUTO TOUR · CLICK TO TAKE OVER' : '▶ RESUME TOUR';
+      tourChip.innerHTML = AP.on ? '<i></i>自动导览中 · 点击接管' : '▶ 继续导览';
     }
     // the site page swaps its poster for the canvas on this
     if (!window.SIM_SHOWN) {

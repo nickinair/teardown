@@ -27,6 +27,9 @@ const el = (h) => {
   return d.firstElementChild;
 };
 export const RPM_MAX = 8000;
+const tw = (s) => [...s].reduce((a, c) => a + (c.charCodeAt(0) > 0x2e80 ? 1.7 : 1), 0);
+export const LABEL = {hero: '总览', front: '正面', side: '侧面', valley: 'V 形谷', cyl: '单缸', glass: '玻璃', section: '剖面', solid: '实体', callouts: '标注', charge: '气体', arrows: '箭头', isolate: '单独显示', refract: '折射', charts: '图表'};
+export const STROKE_ZH = {INTAKE: '进气', COMPRESSION: '压缩', POWER: '做功', EXHAUST: '排气'};
 
 export function createConsole(app) {
   const style = document.createElement('style');
@@ -42,21 +45,21 @@ export function createConsole(app) {
 
   // ------------------------------------------------------------ title and rev counter
   add(`<div style="position:absolute;left:35px;top:33px;width:43px;height:3px;background:${C.red}"></div>`);
-  add(`<div style="position:absolute;left:35px;top:47px;font-size:24px;font-weight:700;letter-spacing:-.2px">V8 <span style="color:${C.red}">·</span> Four-Stroke</div>`);
-  add(`<div class="cp" style="position:absolute;left:35px;top:81px;font-weight:500;letter-spacing:1.7px;font-size:9.4px">90° CROSS-PLANE &nbsp;•&nbsp; FIRING ORDER 1-8-4-3-6-5-7-2 &nbsp;•&nbsp; 5.8 L</div>`);
+  add(`<div style="position:absolute;left:35px;top:47px;font-size:24px;font-weight:700;letter-spacing:-.2px">V8 <span style="color:${C.red}">·</span> 四冲程发动机</div>`);
+  add(`<div class="cp" style="position:absolute;left:35px;top:81px;font-weight:500;letter-spacing:1.7px;font-size:9.4px">90° 交叉平面曲轴 &nbsp;•&nbsp; 点火顺序 1-8-4-3-6-5-7-2 &nbsp;•&nbsp; 5.8 L</div>`);
   const rpmBig = add(`<div style="position:absolute;left:33px;top:103px;font-size:56px;font-weight:800;letter-spacing:-3.2px;color:${C.red};line-height:1"></div>`);
   add(`<div style="position:absolute;left:255px;top:141px;font-size:11px;font-weight:500">8000</div>`);
   add(`<div style="position:absolute;left:35px;top:166px;width:247px;height:6px;border:1px solid ${C.faint};border-top:none"></div>`);
   add(`<div style="position:absolute;left:35px;top:174px;width:247px;height:9px;background:#e6e7e9"></div>`);
   const rpmFill = add(`<div style="position:absolute;left:35px;top:174px;height:9px;background:${C.red}"></div>`);
   add(`<div class="cp mu" style="position:absolute;left:35px;top:188px;font-size:9px;font-weight:500">0</div>`);
-  add(`<div class="cp" style="position:absolute;left:212px;top:188px;font-size:9px;font-weight:500;color:${C.ink}">REV / MIN</div>`);
+  add(`<div class="cp" style="position:absolute;right:${1600 - 282}px;top:188px;font-size:9px;font-weight:500;color:${C.ink}">转 / 分</div>`);
   add(`<div style="position:absolute;left:35px;top:206px;width:247px;height:1px;background:${C.faint}"></div>`);
-  add(`<div style="position:absolute;left:35px;top:213px;font-size:12.5px;font-weight:500">Crankshaft</div>`);
+  add(`<div style="position:absolute;left:35px;top:213px;font-size:12.5px;font-weight:500">曲轴</div>`);
 
   // ------------------------------------------------------------ slider-crank
   add(`<div class="pn" style="left:35px;top:274px;width:247px;height:208px"></div>`);
-  add(`<div class="cp" style="position:absolute;left:46px;top:286px;font-weight:700">SLIDER-CRANK</div>`);
+  add(`<div class="cp" style="position:absolute;left:46px;top:286px;font-weight:700">曲柄滑块机构</div>`);
   const scAng = add(`<div class="cp mu" style="position:absolute;right:${1600 - 271}px;top:286px;font-weight:500"></div>`);
   const sc = add(`<svg style="position:absolute;left:46px;top:303px" width="226" height="130"></svg>`);
   add(`<div style="position:absolute;left:46px;top:440px;width:226px;height:1px;background:${C.line}"></div>`);
@@ -65,33 +68,33 @@ export function createConsole(app) {
 
   // ------------------------------------------------------------ cross-plane crank
   add(`<div class="pn" style="left:35px;top:490px;width:247px;height:192px"></div>`);
-  add(`<div class="cp" style="position:absolute;left:46px;top:502px;font-weight:700">CROSS-PLANE CRANK</div>`);
-  add(`<div class="cp mu" style="position:absolute;right:${1600 - 271}px;top:502px;font-weight:500">FRONT VIEW</div>`);
-  add(`<div class="cp mu" style="position:absolute;left:46px;top:516px;font-size:8.6px;font-weight:500">R BANK</div>`);
-  add(`<div class="cp mu" style="position:absolute;right:${1600 - 271}px;top:516px;font-size:8.6px;font-weight:500">L BANK</div>`);
+  add(`<div class="cp" style="position:absolute;left:46px;top:502px;font-weight:700">交叉平面曲轴</div>`);
+  add(`<div class="cp mu" style="position:absolute;right:${1600 - 271}px;top:502px;font-weight:500">正视图</div>`);
+  add(`<div class="cp mu" style="position:absolute;left:46px;top:516px;font-size:8.6px;font-weight:500">右列</div>`);
+  add(`<div class="cp mu" style="position:absolute;right:${1600 - 271}px;top:516px;font-size:8.6px;font-weight:500">左列</div>`);
   const cp = add(`<svg style="position:absolute;left:46px;top:526px" width="226" height="130"></svg>`);
   add(`<div style="position:absolute;left:46px;top:654px;width:226px;height:1px;background:${C.line}"></div>`);
-  add(`<div style="position:absolute;left:46px;top:661px;font-size:9.5px;color:${C.mute}">Journals 90° apart &nbsp;·&nbsp; banks at ±45°</div>`);
+  add(`<div style="position:absolute;left:46px;top:661px;font-size:9.5px;color:${C.mute}">曲柄销相隔 90° &nbsp;·&nbsp; 两列气缸各偏 ±45°</div>`);
 
   // ------------------------------------------------------------ transport
   add(`<div class="pn" style="left:35px;top:774px;width:259px;height:111px"></div>`);
   const btn = {};
-  btn.pause = add(`<div class="tb" style="left:45px;top:782px;width:99px;height:26px;background:${C.red};color:#fff;border-color:${C.red};font-size:9.6px">❚❚ &nbsp;PAUSE</div>`);
+  btn.pause = add(`<div class="tb" style="left:45px;top:782px;width:99px;height:26px;background:${C.red};color:#fff;border-color:${C.red};font-size:9.6px">❚❚ &nbsp;暂停</div>`);
   btn.back = add(`<div class="tb" style="left:149px;top:782px;width:66px;height:26px;font-size:9.6px">−15°</div>`);
   btn.fwd = add(`<div class="tb" style="left:219px;top:782px;width:66px;height:26px;font-size:9.6px">+15°</div>`);
-  add(`<div class="cp" style="position:absolute;left:45px;top:818px;font-weight:500">ENGINE SPEED</div>`);
+  add(`<div class="cp" style="position:absolute;left:45px;top:818px;font-weight:500">发动机转速</div>`);
   const speedVal = add(`<div class="cp" style="position:absolute;right:${1600 - 284}px;top:818px;font-weight:700"></div>`);
   const SL = {x: 46, w: 238};
   add(`<div style="position:absolute;left:${SL.x}px;top:836px;width:${SL.w}px;height:2px;background:#e1e3e6"></div>`);
   const speedKnob = add(`<div style="position:absolute;top:831px;width:9px;height:11px;margin-left:-4.5px;background:${C.red}"></div>`);
-  add(`<div class="cp" style="position:absolute;left:45px;top:851px;font-weight:500">PLAYBACK</div>`);
+  add(`<div class="cp" style="position:absolute;left:45px;top:851px;font-weight:500">播放速度</div>`);
   const playVal = add(`<div class="cp" style="position:absolute;right:${1600 - 284}px;top:851px;font-weight:700"></div>`);
   add(`<div style="position:absolute;left:${SL.x}px;top:869px;width:${SL.w}px;height:2px;background:#e1e3e6"></div>`);
   const playKnob = add(`<div style="position:absolute;top:864px;width:9px;height:11px;margin-left:-4.5px;background:${C.red}"></div>`);
 
   // ------------------------------------------------------------ legend
-  add(`<div class="cp" style="position:absolute;left:598px;top:36px;display:flex;gap:16px;font-weight:500;font-size:9.6px">
-    ${[['AIR & FUEL', C.blue], ['COMPRESSED', C.grey], ['COMBUSTION', C.orange], ['EXHAUST', C.exh]].map(([n, c]) => `<span><i style="display:inline-block;width:15px;height:2.4px;background:${c};vertical-align:middle;margin-right:6px"></i>${n}</span>`).join('')}</div>`);
+  add(`<div class="cp" style="position:absolute;left:0;right:0;top:36px;display:flex;justify-content:center;gap:16px;font-weight:500;font-size:9.6px">
+    ${[['油气混合', C.blue], ['压缩气', C.grey], ['燃烧', C.orange], ['废气', C.exh]].map(([n, c]) => `<span><i style="display:inline-block;width:15px;height:2.4px;background:${c};vertical-align:middle;margin-right:6px"></i>${n}</span>`).join('')}</div>`);
 
   // ------------------------------------------------------------ cylinder state
   add(`<div class="pn" style="left:1318px;top:36px;width:245px;height:209px"></div>`);
@@ -101,20 +104,20 @@ export function createConsole(app) {
   const strokeList = add(`<div style="position:absolute;left:1329px;top:97px"></div>`);
   add(`<div style="position:absolute;left:1329px;top:165px;width:224px;height:1px;background:${C.line}"></div>`);
   const barBig = add(`<div style="position:absolute;left:1328px;top:173px;font-size:36px;font-weight:800;letter-spacing:-1.6px;color:${C.red};line-height:1"></div>`);
-  const barUnit = add(`<div style="position:absolute;top:197px;font-size:10.5px;font-weight:500;letter-spacing:1px;line-height:1.35">BAR<br><span style="color:${C.mute};letter-spacing:1.5px">CHAMBER PRESSURE</span></div>`);
+  const barUnit = add(`<div style="position:absolute;top:197px;font-size:10.5px;font-weight:500;letter-spacing:1px;line-height:1.35">BAR<br><span style="color:${C.mute};letter-spacing:1.5px">燃烧室压力</span></div>`);
   add(`<div style="position:absolute;left:1329px;top:228px;width:224px;height:5px;background:#e6e7e9"></div>`);
   const barFill = add(`<div style="position:absolute;left:1329px;top:228px;height:5px;background:${C.red}"></div>`);
 
   // ------------------------------------------------------------ valve timing
   add(`<div class="pn" data-g="charts" style="left:1318px;top:252px;width:245px;height:184px"></div>`);
-  add(`<div class="cp" data-g="charts" style="position:absolute;left:1329px;top:263px;font-weight:700">VALVE TIMING</div>`);
-  add(`<div class="cp mu" data-g="charts" style="position:absolute;right:${1600 - 1552}px;top:263px;font-weight:500">DRAG TO SCRUB</div>`);
+  add(`<div class="cp" data-g="charts" style="position:absolute;left:1329px;top:263px;font-weight:700">气门正时</div>`);
+  add(`<div class="cp mu" data-g="charts" style="position:absolute;right:${1600 - 1552}px;top:263px;font-weight:500">一个工作循环</div>`);
   const vtLeg = add(`<div class="cp" data-g="charts" style="position:absolute;left:1329px;top:280px;font-weight:500;font-size:9px"></div>`);
   const vt = add(`<svg data-g="charts" style="position:absolute;left:1326px;top:296px" width="232" height="135"></svg>`);
 
   // ------------------------------------------------------------ indicator diagram
   add(`<div class="pn" data-g="charts" style="left:1318px;top:443px;width:245px;height:150px"></div>`);
-  add(`<div class="cp" data-g="charts" style="position:absolute;left:1329px;top:455px;font-weight:700">INDICATOR DIAGRAM</div>`);
+  add(`<div class="cp" data-g="charts" style="position:absolute;left:1329px;top:455px;font-weight:700">示功图 P-V</div>`);
   const idCyl = add(`<div class="cp mu" data-g="charts" style="position:absolute;right:${1600 - 1552}px;top:455px;font-weight:500"></div>`);
   const id = add(`<svg data-g="charts" style="position:absolute;left:1326px;top:470px" width="232" height="120"></svg>`);
 
@@ -125,7 +128,7 @@ export function createConsole(app) {
     let x = 1305;
     let yy = y + 15;
     keys.forEach((k) => {
-      const w = Math.round(labels[k].length * 6.2 + 14);
+      const w = Math.round(tw(labels[k]) * 6.2 + 14);
       if (x + w > 1556) {
         x = 1305;
         yy += 23;
@@ -134,16 +137,16 @@ export function createConsole(app) {
       x += w + 4;
     });
   };
-  const L = Object.fromEntries([...CAMS, ...CUTS, ...OVERLAYS].map((k) => [k, k.toUpperCase()]));
-  group('CAMERA', CAMS, 727, L);
-  group('CUTAWAY', CUTS, 771, L);
-  group('OVERLAYS', OVERLAYS, 815, L);
+  const L = LABEL;
+  group('视角', CAMS, 727, L);
+  group('剖切', CUTS, 771, L);
+  group('叠加显示', OVERLAYS, 815, L);
 
   // ------------------------------------------------------------ firing order
-  add(`<div class="cp mu" style="position:absolute;left:0;right:0;top:795px;text-align:center;font-weight:500"><span style="color:${C.ink}">FIRING ORDER</span> &nbsp;— &nbsp;CLICK TO TRACK</div>`);
+  add(`<div class="cp mu" style="position:absolute;left:0;right:0;top:795px;text-align:center;font-weight:500"><span style="color:${C.ink}">点火顺序</span> &nbsp;— &nbsp;点击跟踪该缸</div>`);
   const fo = add(`<svg style="position:absolute;left:640px;top:815px" width="320" height="34"></svg>`);
-  add(`<div class="cp mu" style="position:absolute;left:0;right:0;top:852px;text-align:center;font-weight:500">ONE POWER STROKE EVERY 90° OF CRANK ROTATION</div>`);
-  add(`<div class="cp" style="position:absolute;left:0;right:0;top:874px;text-align:center;font-weight:500;color:${C.faint}">DRAG TO ORBIT &nbsp;·&nbsp; SCROLL TO ZOOM &nbsp;·&nbsp; H HIDES THE OVERLAY</div>`);
+  add(`<div class="cp mu" style="position:absolute;left:0;right:0;top:852px;text-align:center;font-weight:500">曲轴每转 90° 就有一缸做功</div>`);
+  add(`<div class="cp" style="position:absolute;left:0;right:0;top:874px;text-align:center;font-weight:500;color:${C.faint}">拖动旋转 &nbsp;·&nbsp; 滚轮缩放 &nbsp;·&nbsp; 按 H 隐藏面板</div>`);
 
   // ------------------------------------------------------------ callouts, the pointer
   const callSvg = add(`<svg data-callouts style="position:absolute;inset:0;overflow:visible" width="1600" height="900"></svg>`);
@@ -177,16 +180,16 @@ export function createConsole(app) {
     update(s) {
       rpmBig.textContent = Math.round(s.rpm);
       rpmFill.style.width = `${((s.rpm / RPM_MAX) * 247).toFixed(1)}px`;
-      speedVal.textContent = `${Math.round(s.rpm)} RPM`;
+      speedVal.textContent = `${Math.round(s.rpm)} 转/分`;
       speedKnob.style.left = `${knobX(s.rpmK).toFixed(1)}px`;
       playVal.textContent = s.playText;
       playKnob.style.left = `${knobX(s.playK).toFixed(1)}px`;
-      btn.pause.innerHTML = s.paused ? '▶ &nbsp;PLAY' : '❚❚ &nbsp;PAUSE';
+      btn.pause.innerHTML = s.paused ? '▶ &nbsp;播放' : '❚❚ &nbsp;暂停';
 
       // slider-crank: the tracked cylinder's crank and piston
       const ph = s.psi;
       const ca = ((ph % 360) + 360) % 360;
-      scAng.innerHTML = `<b style="color:${C.ink}">${Math.round(ca)}°</b> AFTER TDC`;
+      scAng.innerHTML = `<b style="color:${C.ink}">${Math.round(ca)}°</b> 上止点后`;
       {
         const cx = 40;
         const cy = 62;
@@ -204,7 +207,7 @@ export function createConsole(app) {
           <circle cx="${cx}" cy="${cy}" r="3.5" fill="#fff" stroke="${C.ink}" stroke-width="1.6"/><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="3.5" fill="#fff" stroke="${C.ink}" stroke-width="1.6"/><circle cx="${sx.toFixed(1)}" cy="${cy}" r="3" fill="#fff" stroke="${C.ink}" stroke-width="1.4"/>
           <text x="${(cx + px) / 2 + 4}" y="${(cy + py) / 2 - 3}" font-size="9" fill="${C.ink}">r</text><text x="${(px + sx) / 2}" y="${cy - 6}" font-size="9" fill="${C.ink}">L</text>
           <line x1="${cx + Lr - r}" x2="${cx + Lr + r}" y1="112" y2="112" stroke="${C.ink}" stroke-width=".8"/><line x1="${cx + Lr - r}" x2="${cx + Lr - r}" y1="106" y2="116" stroke="${C.ink}" stroke-width=".8"/><line x1="${cx + Lr + r}" x2="${cx + Lr + r}" y1="106" y2="116" stroke="${C.ink}" stroke-width=".8"/>
-          <text x="${cx + Lr + r + 6}" y="126" font-size="9.4" letter-spacing="1.4" fill="${C.mute}">STROKE 89 MM</text>`;
+          <text x="${cx + Lr + r + 6}" y="126" font-size="9.4" letter-spacing="1.4" fill="${C.mute}">行程 89 MM</text>`;
       }
       // cross-plane: four throws at their real angles, the tracked pin lit
       {
@@ -231,12 +234,12 @@ export function createConsole(app) {
 
       // cylinder state
       const stroke = STROKES[Math.floor(((ph % 720) + 720) % 720 / 180)];
-      cylName.innerHTML = `CYLINDER <b>${s.cyl}</b>`;
-      cylCrank.innerHTML = `<b style="color:${C.ink}">${Math.round(((ph % 720) + 720) % 720)}°</b> CRANK`;
-      strokeBig.textContent = stroke.charAt(0) + stroke.slice(1).toLowerCase();
+      cylName.innerHTML = `第 <b>${s.cyl}</b> 缸`;
+      cylCrank.innerHTML = `<b style="color:${C.ink}">${Math.round(((ph % 720) + 720) % 720)}°</b> 曲轴转角`;
+      strokeBig.textContent = `${STROKE_ZH[stroke]}冲程`;
       strokeBig.style.color = stroke === 'POWER' ? C.red : C.ink;
       strokeList.innerHTML = ['INTAKE', 'COMPRESSION', 'POWER', 'EXHAUST']
-        .map((n) => `<div class="cp" style="height:16.5px;display:flex;align-items:center;gap:10px;font-weight:500;color:${n === stroke ? C.ink : C.mute}"><i style="display:block;width:31px;height:2px;background:${n === stroke ? C.red : C.line}"></i>${n}</div>`)
+        .map((n) => `<div class="cp" style="height:16.5px;display:flex;align-items:center;gap:10px;font-weight:500;color:${n === stroke ? C.ink : C.mute}"><i style="display:block;width:31px;height:2px;background:${n === stroke ? C.red : C.line}"></i>${STROKE_ZH[n]}</div>`)
         .join('');
       const bar = pressure(ph);
       barBig.textContent = bar < 10 ? bar.toFixed(1) : Math.round(bar);
@@ -250,7 +253,7 @@ export function createConsole(app) {
         const Y = (v) => 108 - v * 92;
         let h = `<text x="2" y="14" font-size="6.5" fill="${C.mute}">%</text>`;
         for (const [v, l] of [[0, '0'], [0.5, '50'], [1, '100']]) h += `<text x="12" y="${Y(v) + 2}" font-size="6.5" text-anchor="end" fill="${C.mute}">${l}</text>`;
-        ['POWER', 'EXHAUST', 'INTAKE', 'COMPR'].forEach((n, i) => (h += `<text x="${X(i * 180 + 90)}" y="10" font-size="6.2" letter-spacing=".8" text-anchor="middle" fill="${C.mute}">${n}</text>`));
+        ['做功', '排气', '进气', '压缩'].forEach((n, i) => (h += `<text x="${X(i * 180 + 90)}" y="10" font-size="6.2" letter-spacing=".8" text-anchor="middle" fill="${C.mute}">${n}</text>`));
         const seg = Math.floor(((ph % 720) + 720) % 720 / 180);
         h += `<rect x="${X(seg * 180)}" y="${Y(1)}" width="${X(180) - X(0)}" height="92" fill="${seg === 0 ? 'rgba(214,24,43,.1)' : 'rgba(20,22,26,.05)'}"/>`;
         for (const d of [180, 360, 540]) h += `<line x1="${X(d)}" x2="${X(d)}" y1="${Y(1)}" y2="${Y(0)}" stroke="${C.line}" stroke-width=".8"/>`;
@@ -264,13 +267,13 @@ export function createConsole(app) {
         const cxp = X(((ph % 720) + 720) % 720);
         h += `<line x1="${cxp}" x2="${cxp}" y1="${Y(1) - 4}" y2="${Y(0)}" stroke="${C.red}" stroke-width="1.4"/>`;
         for (const d of [0, 180, 360, 540, 720]) h += `<text x="${X(d)}" y="${Y(0) + 10}" font-size="6.5" text-anchor="middle" fill="${C.mute}">${d}</text>`;
-        h += `<text x="${X(720)}" y="${Y(0) + 20}" font-size="6.2" letter-spacing="1" text-anchor="end" fill="${C.mute}">CRANK ANGLE AFTER IGNITION</text>`;
+        h += `<text x="${X(720)}" y="${Y(0) + 20}" font-size="6.2" letter-spacing="1" text-anchor="end" fill="${C.mute}">点火后曲轴转角</text>`;
         vt.innerHTML = h;
-        vtLeg.innerHTML = `<span style="color:${C.grey}">—</span> PISTON <b>${Math.round((1 - pistonFrac(ph)) * 100)}</b> % &nbsp; <span style="color:${C.blue}">—</span> IN <b>${liftIn(ph).toFixed(2)}</b> &nbsp; <span style="color:${C.orange}">—</span> EX <b>${liftEx(ph).toFixed(2)}</b>`;
+        vtLeg.innerHTML = `<span style="color:${C.grey}">—</span> 活塞 <b>${Math.round((1 - pistonFrac(ph)) * 100)}</b> % &nbsp; <span style="color:${C.blue}">—</span> 进气 <b>${liftIn(ph).toFixed(2)}</b> &nbsp; <span style="color:${C.orange}">—</span> 排气 <b>${liftEx(ph).toFixed(2)}</b>`;
       }
       // indicator diagram: pressure against volume over the cycle, the dot at the tracked cylinder's phase
       {
-        idCyl.innerHTML = `CYL <b style="color:${C.ink}">${s.cyl}</b>`;
+        idCyl.innerHTML = `第 <b style="color:${C.ink}">${s.cyl}</b> 缸`;
         const W = 232;
         const X = (v) => 18 + ((v - 1) / (E.cr - 1)) * (W - 30);
         const Y = (p) => 98 - Math.min(1, p / 55) * 82;
@@ -279,9 +282,9 @@ export function createConsole(app) {
         let h = `<text x="2" y="12" font-size="6.5" fill="${C.mute}">bar</text><text x="12" y="${Y(50) + 2}" font-size="6.5" text-anchor="end" fill="${C.mute}">50</text><text x="12" y="${Y(25) + 2}" font-size="6.5" text-anchor="end" fill="${C.mute}">25</text><text x="12" y="${Y(0) + 2}" font-size="6.5" text-anchor="end" fill="${C.mute}">0</text>`;
         h += `<line x1="${X(1)}" x2="${X(E.cr)}" y1="${Y(0)}" y2="${Y(0)}" stroke="${C.ink}" stroke-width=".8"/><line x1="${X(1)}" x2="${X(1)}" y1="${Y(55)}" y2="${Y(0)}" stroke="${C.ink}" stroke-width=".8"/>`;
         h += `<path d="${loop} Z" fill="rgba(214,24,43,.12)" stroke="${C.ink}" stroke-width="1.3"/>`;
-        h += `<text x="${X(1.3)}" y="${Y(52)}" font-size="6.2" letter-spacing=".8" fill="${C.mute}">IGNITION</text><text x="${X(4.2)}" y="${Y(14)}" font-size="6.2" letter-spacing=".8" fill="${C.mute}">EXPANSION</text><text x="${X(6)}" y="${Y(3.5)}" font-size="6.2" letter-spacing=".8" fill="${C.mute}">COMPRESSION</text>`;
+        h += `<text x="${X(1.3)}" y="${Y(52)}" font-size="6.2" letter-spacing=".8" fill="${C.mute}">点火</text><text x="${X(4.2)}" y="${Y(14)}" font-size="6.2" letter-spacing=".8" fill="${C.mute}">膨胀</text><text x="${X(6)}" y="${Y(3.5)}" font-size="6.2" letter-spacing=".8" fill="${C.mute}">压缩</text>`;
         h += `<circle cx="${X(volume(ph)).toFixed(1)}" cy="${Y(pressure(ph)).toFixed(1)}" r="3" fill="${C.red}"/>`;
-        h += `<text x="${X(1)}" y="${Y(0) + 10}" font-size="6.2" fill="${C.mute}">TDC</text><text x="${X(E.cr)}" y="${Y(0) + 10}" font-size="6.2" text-anchor="end" fill="${C.mute}">BDC</text><text x="${X(E.cr)}" y="${Y(0) + 19}" font-size="6" letter-spacing=".8" text-anchor="end" fill="${C.mute}">VOLUME ×VC · 1 → 10.2</text>`;
+        h += `<text x="${X(1)}" y="${Y(0) + 10}" font-size="6.2" fill="${C.mute}">TDC</text><text x="${X(E.cr)}" y="${Y(0) + 10}" font-size="6.2" text-anchor="end" fill="${C.mute}">BDC</text><text x="${X(E.cr)}" y="${Y(0) + 19}" font-size="6" letter-spacing=".8" text-anchor="end" fill="${C.mute}">容积 ×Vc · 1 → 10.2</text>`;
         id.innerHTML = h;
       }
 

@@ -172,14 +172,14 @@ export function makeConsoleFrame(ui, st) {
     const callouts = [];
     if (!solo && (cam === 'hero' || cam === 'side')) {
       callouts.push(
-        {name: 'Camshaft', sub: 'HALF CRANK SPEED', at: P((E.deck + 112) * Lb[0], (E.deck + 112) * Lb[1], -60), label: [962, 196], w: 120, o: vis},
-        {name: 'Flywheel', sub: 'STORES THE PULSES', at: P(120, -40, -290), label: [1168, 572], w: 124, o: vis},
-        {name: 'Helical timing gears', sub: '24 : 72', at: P(150 * Lb[0], 150 * Lb[1], 268), label: [306, 704], w: 128, o: vis},
+        {name: '凸轮轴', sub: '转速为曲轴的一半', at: P((E.deck + 112) * Lb[0], (E.deck + 112) * Lb[1], -60), label: [962, 196], w: 120, o: vis},
+        {name: '飞轮', sub: '储存做功脉冲', at: P(120, -40, -290), label: [1168, 572], w: 124, o: vis},
+        {name: '斜齿正时齿轮', sub: '24 : 72', at: P(150 * Lb[0], 150 * Lb[1], 268), label: [306, 704], w: 128, o: vis},
       );
     }
     if (solo) {
       const [x, y] = bankXY(cy.bank, 0, E.deck + 112);
-      callouts.push({name: 'Camshaft', sub: 'HALF CRANK SPEED', at: P(x, y, cy.z), label: [720, 226], w: 120, o: vis});
+      callouts.push({name: '凸轮轴', sub: '转速为曲轴的一半', at: P(x, y, cy.z), label: [720, 226], w: 120, o: vis});
     }
     // leaders from the panels into the engine: the rev counter to the crank, the indicator panel to the tracked bore
     const [bx, by] = bankXY(cy.bank, 0, E.deck - 40);
@@ -190,7 +190,7 @@ export function makeConsoleFrame(ui, st) {
     ui.update({
       rpm,
       rpmK: rpm / RPM_MAX,
-      playText: live ? live.playText : '1 / 20 SPEED',
+      playText: live ? live.playText : '1/20 慢放',
       playK: live ? live.playK : 0.33,
       paused: live ? live.paused : false,
       theta: th,

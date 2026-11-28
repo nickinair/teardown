@@ -2,10 +2,11 @@
 // start a sequence, the play button pauses it, the timeline scrubs it, SPEED sets its pace; the six views, the six
 // display modes, an orbit you drag and a zoom on the wheel. Left alone it plays the film's script as an auto tour with
 // the operator's cursor, looped; a click, drag, wheel or key hands control to the visitor, 25 s of quiet hands it back.
+import {createMobile} from '../kit/mobile.js';
 import {warmComposer} from '../kit/warm.js';
-import {createConsole, DISPLAY, VIEWS} from './console.js';
+import {createConsole, DISPLAY, DISPLAY_LABEL, VIEWS, VIEW_LABEL} from './console.js';
 import {camAt, displayAt, DURATION, makeConsoleFrame, makeCursor, mechAt, SCRIPT, seqAt, viewAt, VIEW_FN} from './film.js';
-import {SEQ} from './flight.js';
+import {phaseAt, SEQ, stateAt} from './flight.js';
 import {G} from './gear.js';
 import {createCessnaStage} from './stage.js';
 
@@ -52,6 +53,42 @@ export function runLive() {
   const ui = createConsole(app);
   const tourCursor = makeCursor(ui);
   const frameConsole = makeConsoleFrame(ui, st);
+  const mob = createMobile({
+    app,
+    canvas,
+    ui,
+    theme: {bg: '#f2e6d2', panel: '#fcf9f4', chip: 'rgba(252,249,244,.88)', ink: '#2a2521', mute: '#857a6c', line: '#e3d6c1', accent: '#e3562a'},
+    crop: {cx: 840, cy: 420, w: 800},
+    pageTitle: '塞斯纳 337 主起落架 · 拆解',
+    eyebrow: '拆解 02 · 航空机构',
+    title: '塞斯纳 337 主起落架',
+    sub: '一根齿条、一个小齿轮，让两条起落架同时收放',
+    readouts: [
+      {key: 'turn', label: '起落架转角 · 0–180°', hot: true},
+      {key: 'rack', label: '齿条行程 · 0–201 mm'},
+      {key: 'height', label: '离地高度'},
+      {key: 'speed', label: '播放速度'},
+      {key: 'state', label: '机构状态 · 当前阶段', wide: true},
+    ],
+    sliders: [
+      {key: 'tl', label: '时间轴', min: 0, max: 1, step: 0.005, set: (v) => {
+        takeOver();
+        tau = v * SEQ[seq].dur;
+        paused = true;
+      }},
+      {key: 'sp', label: '速度', min: SPEED[0], max: SPEED[1], step: 0.1, set: (v) => (takeOver(), (speed = v))},
+    ],
+    groups: [
+      {title: '流程', items: [['takeoff', '起飞'], ['landing', '着陆'], ['play', '暂停']]},
+      {title: '视角', items: VIEWS.map((k) => [k, VIEW_LABEL[k]])},
+      {title: '显示', toggle: true, items: DISPLAY.map((k) => [k, DISPLAY_LABEL[k]])},
+    ],
+    about: `<p>塞斯纳 337“空中霸王”是一架前拉后推的双发飞机。它的两条主起落架只靠 <b>一个液压作动筒</b> 收放。</p>
+      <p>作动筒推着一根齿条前后移动，齿条带动一个小齿轮转过整整 180°。小齿轮装在输出轴上，轴的两端各接一个万向节，带动左右两根侧管 <b>绕自身轴线旋转</b>，弹簧钢支柱就跟着向后翻起，收进机身。</p>
+      <p>整套机构只有一个自由度：齿条走到哪里，每个零件的位置就唯一确定。可以自己核对：32 齿 × 模数 4 mm = 128 mm 节圆直径，半个周长 π × 128 ÷ 2 ≈ 201 mm，正好等于齿条行程。</p>
+      <dl><dt>小齿轮</dt><dd>32 齿 · 模数 4 mm</dd><dt>齿条行程</dt><dd>201 mm</dd><dt>支柱转角</dt><dd>180°</dd><dt>作动筒</dt><dd>1 个，驱动 2 条支柱</dd></dl>`,
+    toggleTour: () => tourChip.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true})),
+  });
 
   // ------------------------------------------------------------ quality tiers
   const TIERS = [
@@ -64,8 +101,8 @@ export function runLive() {
   let scale = 1;
   const fit = () => {
     const h = innerHeight - top;
-    scale = Math.min(innerWidth / W, h / H);
-    app.style.transform = `translate(${(innerWidth - W * scale) / 2}px, ${top + (h - H * scale) / 2}px) scale(${scale})`;
+    scale = mob.place(W, H) || Math.min(innerWidth / W, h / H);
+    if (!mob.on) app.style.transform = `translate(${(innerWidth - W * scale) / 2}px, ${top + (h - H * scale) / 2}px) scale(${scale})`;
     st.resize(W, H, clamp((devicePixelRatio || 1) * scale, 0.75, TIERS[tier].pr));
   };
   const applyTier = () => {
@@ -84,7 +121,7 @@ export function runLive() {
   ui.root.appendChild(tourChip);
   const note = document.createElement('div');
   note.className = 'turn';
-  note.textContent = 'Turn your phone sideways for the full console';
+  note.textContent = '横屏可查看完整控制台';
   document.body.appendChild(note);
 
   // ------------------------------------------------------------ state
@@ -329,9 +366,24 @@ export function runLive() {
     );
     const display = Object.fromEntries(DISPLAY.map((x) => [x, disp[x].on]));
     frameConsole(T, {seq, tau, mech: m, roll, view, display, explode, labels: eased('labels', 0.5) * ss(1.1, 1.7, since), cursor, paused: AP.on ? false : paused, speed: AP.on ? 1 : speed, speedK: speedK(AP.on ? 1 : speed)});
+    mob.tick(T, () => {
+      const active = {takeoff: seq === 'takeoff', landing: seq === 'landing'};
+      for (const k of VIEWS) active[k] = view === k;
+      for (const k of DISPLAY) active[k] = !!disp[k].on;
+      const [title] = stateAt(m.stroke, m.height);
+      const sp = AP.on ? 1 : speed;
+      const p = AP.on ? false : paused;
+      return {
+        tour: AP.on,
+        readouts: {turn: `${Math.round(m.stroke * 180)}°`, rack: `${Math.round(m.stroke * 201)} mm`, height: `${m.height.toFixed(2)} m`, speed: `${sp.toFixed(1)}×`, state: `${title} · ${phaseAt(seq, tau)}`},
+        active,
+        labels: {play: p ? '▶ 播放' : '❚❚ 暂停'},
+        sliders: {tl: [tau / SEQ[seq].dur, `${tau.toFixed(1)} / ${SEQ[seq].dur.toFixed(1)} 秒`], sp: [sp, `${sp.toFixed(1)}×`]},
+      };
+    });
     if (tourChip.classList.contains('on') !== AP.on || !tourChip.firstChild) {
       tourChip.classList.toggle('on', AP.on);
-      tourChip.innerHTML = AP.on ? '<i></i>AUTO TOUR · CLICK TO TAKE OVER' : '▶ RESUME TOUR';
+      tourChip.innerHTML = AP.on ? '<i></i>自动导览中 · 点击接管' : '▶ 继续导览';
     }
     // the site page swaps its poster for the canvas on this
     if (!window.SIM_SHOWN) {

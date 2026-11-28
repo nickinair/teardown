@@ -3,9 +3,10 @@
 // on the wheel. Left alone it plays the film's script as an auto tour with the operator's cursor, looped; a click,
 // drag, wheel or key hands control to the visitor, and 25 s of quiet hands it back. Wind drives the crank here too:
 // theta is integrated frame by frame, and the console reads its last seconds from a short history.
+import {createMobile} from '../kit/mobile.js';
 import {warmComposer} from '../kit/warm.js';
-import {legAt, legZ, phaseOf, S} from './beast.js';
-import {createConsole, VIEW_KEYS, WIND_MAX} from './console.js';
+import {legAt, legZ, phaseOf, S, STRIDE} from './beast.js';
+import {createConsole, VIEW_KEYS, VIEW_LABEL, WIND_MAX} from './console.js';
 import {DURATION, HERO, isoAt, makeConsoleFrame, makeCursor, rpsAt, scriptView, VIEW_FN, windAt} from './film.js';
 import {footLift} from './jansen.js';
 import {createBeestStage} from './stage.js';
@@ -52,6 +53,34 @@ export function runLive() {
   st.usePrintRing(640);
   const ui = createConsole(app);
   const tourCursorAt = makeCursor(ui);
+  const mob = createMobile({
+    app,
+    canvas,
+    ui,
+    theme: {bg: '#e9e2d6', panel: '#f5f0e6', chip: 'rgba(243,238,227,.9)', ink: '#2f2a22', mute: '#7d725f', line: '#d6ccb9', accent: '#d0592a'},
+    crop: {cx: 760, cy: 410, w: 900},
+    pageTitle: '仿生兽 SB-10 · 拆解',
+    eyebrow: '拆解 03 · 连杆机构',
+    title: '仿生兽 SB-10',
+    sub: '风力驱动的步行机 · 20 条扬森连杆腿 · 没有电机',
+    readouts: [
+      {key: 'wind', label: '风速', hot: true},
+      {key: 'rpm', label: '曲轴转速 · 转/分'},
+      {key: 'speed', label: '行进速度'},
+      {key: 'feet', label: '着地的脚'},
+    ],
+    sliders: [{key: 'wind', label: '风速', min: 0, max: WIND_MAX, step: 0.5, set: (v) => (takeOver(), (windTarget = v))}],
+    groups: [
+      {title: '视角', items: VIEW_KEYS.map((k) => [k, VIEW_LABEL[k]])},
+      {title: '功能', toggle: true, items: [['iso', '单腿'], ['trace', '足迹']]},
+      {title: '播放', items: [['pause', '暂停']]},
+    ],
+    about: `<p>仿生兽（Strandbeest）是荷兰艺术家泰奥·扬森在海滩上造的风力步行机。风推动帆，帆转动一根曲轴，曲轴带着所有的腿走路，全程没有电机，也没有传感器。</p>
+      <p>每条腿是一套 <b>11 根杆的扬森连杆</b>。它把曲柄的圆周运动变成脚底一条“D”形轨迹：着地时几乎贴着沙面平移，抬起时再绕回前方。11 根杆的长度就是扬森用计算机演化出来的“神圣数字”。</p>
+      <p>20 条腿装在 10 个相隔 36° 的曲拐上，任何时刻都有一部分脚踩在沙上，所以身体走得很稳。拖动下面的风速试试，风一停，它也就慢慢停下。</p>
+      <dl><dt>腿</dt><dd>20 条 · 每条 11 根杆</dd><dt>曲轴</dt><dd>10 个曲拐 · 相隔 36°</dd><dt>着地相位</dt><dd>曲柄每转 155°</dd><dt>步幅 / 抬脚</dt><dd>672 mm / 268 mm</dd></dl>`,
+    toggleTour: () => tourChip.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true})),
+  });
 
   // ------------------------------------------------------------ quality tiers
   // the film's look, then lighter shadows and MSAA, then the outline without AO, PCF shadows and no MSAA; integrated
@@ -75,8 +104,8 @@ export function runLive() {
   let scale = 1;
   const fit = () => {
     const h = innerHeight - top;
-    scale = Math.min(innerWidth / W, h / H);
-    app.style.transform = `translate(${(innerWidth - W * scale) / 2}px, ${top + (h - H * scale) / 2}px) scale(${scale})`;
+    scale = mob.place(W, H) || Math.min(innerWidth / W, h / H);
+    if (!mob.on) app.style.transform = `translate(${(innerWidth - W * scale) / 2}px, ${top + (h - H * scale) / 2}px) scale(${scale})`;
     st.resize(W, H, clamp((devicePixelRatio || 1) * scale, 0.75, TIERS[tier].pr));
   };
   addEventListener('resize', fit);
@@ -92,7 +121,7 @@ export function runLive() {
   ui.root.appendChild(tourChip);
   const turnNote = document.createElement('div');
   turnNote.className = 'turn';
-  turnNote.textContent = 'Turn your phone sideways for the full console';
+  turnNote.textContent = '横屏可查看完整控制台';
   document.body.appendChild(turnNote);
   // the wind slider's hit area over its track
   const [kx0, ky] = ui.knobAt(0);
@@ -164,7 +193,7 @@ export function runLive() {
   };
   const setPaused = (p) => {
     paused = p;
-    ui.btn.pause.textContent = p ? '▶ RESUME' : '❚❚ PAUSE';
+    ui.btn.pause.textContent = p ? '▶ 继续' : '❚❚ 暂停';
   };
 
   // ------------------------------------------------------------ the tour: the film's script, looped
@@ -399,9 +428,26 @@ export function runLive() {
     if (tier > 0 && odd) ui.pointer(cursor);
     else frameConsole(simT, {view, since, iso, cursor, labelStart: isoOnAt, trace: tr.on ? 1 : 0, dist});
 
+    mob.tick(T, () => {
+      const rps = paused ? 0 : rpsAt(wind) * ss(0.3, 1.5, wind);
+      let feet = 0;
+      for (let r = 0; r < 20; r++) {
+        const ps = theta + phaseOf(r % 10);
+        if (footLift(r < 10 ? ps : Math.PI - ps) < 0.6) feet++;
+      }
+      const active = {iso: isoTarget > 0.5, trace: tr.on};
+      for (const k of VIEW_KEYS) active[k] = view === k;
+      return {
+        tour: AP.on,
+        readouts: {wind: `${wind.toFixed(1)} m/s`, rpm: (rps * 60).toFixed(1), speed: `${(rps * Math.abs(STRIDE) * S).toFixed(2)} m/s`, feet: `${feet} / 20`},
+        active,
+        labels: {pause: paused ? '▶ 继续' : '❚❚ 暂停'},
+        sliders: {wind: [windTarget, `${windTarget.toFixed(1)} m/s`]},
+      };
+    });
     if (tourChip.classList.contains('on') !== AP.on || !tourChip.firstChild) {
       tourChip.classList.toggle('on', AP.on);
-      tourChip.innerHTML = AP.on ? '<i></i>AUTO TOUR · CLICK TO TAKE OVER' : '▶ RESUME TOUR';
+      tourChip.innerHTML = AP.on ? '<i></i>自动导览中 · 点击接管' : '▶ 继续导览';
     }
     // the site page swaps its poster for the canvas on this
     if (!window.SIM_SHOWN) {

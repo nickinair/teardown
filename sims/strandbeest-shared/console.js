@@ -7,21 +7,24 @@ import {HOLY, PATH} from './jansen.js';
 export const C = {ink: '#2f2a22', mute: '#8a7f6c', faint: '#b9ae99', line: 'rgba(110,98,78,.55)', paper: 'rgba(243,238,227,.88)', accent: '#d0592a', red: '#c9342a', dark: '#3a342b'};
 export const VIEW_KEYS = ['cine', 'leg', 'front', 'side', 'top'];
 export const TOGGLES = ['iso', 'trace'];
+export const VIEW_LABEL = {cine: '运镜', leg: '腿部', front: '正面', side: '侧面', top: '俯视'};
+const tw = (s) => [...s].reduce((a, c) => a + (c.charCodeAt(0) > 0x2e80 ? 1.7 : 1), 0);
+
 // the order the hero leg's labels appear in, and what each one is
 export const LABELS = [
-  ['a', 'PIVOT OFFSET · X'],
-  ['l', 'PIVOT OFFSET · Y'],
-  ['m', 'CRANK'],
-  ['j', 'UPPER DRIVE BAR'],
-  ['k', 'LOWER DRIVE BAR'],
-  ['b', 'UPPER ROCKER'],
-  ['c', 'LOWER ROCKER'],
-  ['d', 'UPPER TRIANGLE'],
-  ['e', 'UPPER TRIANGLE'],
-  ['f', 'CONNECTING BAR'],
-  ['g', 'LOWER TRIANGLE'],
-  ['h', 'SHIN'],
-  ['i', 'SHIN BRACE'],
+  ['a', '支点偏距 · X'],
+  ['l', '支点偏距 · Y'],
+  ['m', '曲柄'],
+  ['j', '上驱动杆'],
+  ['k', '下驱动杆'],
+  ['b', '上摇杆'],
+  ['c', '下摇杆'],
+  ['d', '上三角'],
+  ['e', '上三角'],
+  ['f', '连接杆'],
+  ['g', '下三角'],
+  ['h', '小腿'],
+  ['i', '小腿撑杆'],
 ];
 const TABLE = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm'];
 const CSS = `
@@ -49,13 +52,13 @@ const el = (h) => {
   return d.firstElementChild;
 };
 const SPECS = [
-  ['CLASS', 'WIND-POWERED WALKER'],
-  ['LEGS', '20 · 10 CRANK THROWS × 2'],
-  ['LINKAGE', 'JANSEN · 11 BARS PER LEG'],
-  ['LENGTH', '3.1 m'],
-  ['HEIGHT', '2.3 m TO SAIL TIP'],
-  ['FRAME', 'PVC CONDUIT Ø 28 mm'],
-  ['DRIVE', '10 SAILS → 1 CRANKSHAFT'],
+  ['类型', '风力步行机'],
+  ['腿', '20 条 · 10 个曲拐 × 2'],
+  ['连杆', '扬森机构 · 每腿 11 根杆'],
+  ['长度', '3.1 m'],
+  ['高度', '2.3 m（至帆顶）'],
+  ['骨架', 'PVC 管 Ø 28 mm'],
+  ['驱动', '10 面帆 → 1 根曲轴'],
 ];
 export const WIND_MAX = 16;
 
@@ -73,7 +76,7 @@ export function createConsole(app) {
 
   // ------------------------------------------------------------ top bar: the sheet's header, views and toggles
   add(`<div style="position:absolute;left:12px;right:12px;top:8px;height:24px;border-bottom:1px solid ${C.line}"></div>`);
-  add(`<div class="lb" style="left:18px;top:14px;position:absolute;color:${C.dark}">◇ BEACH KINEMATICS LAB · WIND DIVISION</div>`);
+  add(`<div class="lb" style="left:18px;top:14px;position:absolute;color:${C.dark}">◇ 海滩运动学实验室 · 风力部</div>`);
   add(`<div class="lb mono" style="position:absolute;left:0;right:0;top:14px;text-align:center;color:${C.dark};letter-spacing:2px">◆ SB-10-001 ◆</div>`);
   const btn = {};
   {
@@ -83,31 +86,31 @@ export function createConsole(app) {
       btn[key] = add(`<div class="vb" style="left:${x}px;top:10px;width:${w}px;justify-content:center">${txt}</div>`);
       x -= 4;
     };
-    right('pause', '❚❚ PAUSE', 84);
+    right('pause', '❚❚ 暂停', 70);
     x -= 10;
-    right('trace', 'TRACE FEET', 90);
-    right('iso', 'ISOLATE LEG', 98);
+    right('trace', '足迹', 56);
+    right('iso', '单腿', 56);
     x -= 10;
-    for (const k of [...VIEW_KEYS].reverse()) right(k, k.toUpperCase(), k.length * 7 + 22);
-    add(`<div class="lb" style="position:absolute;left:${x - 34}px;top:15px">VIEW</div>`);
+    for (const k of [...VIEW_KEYS].reverse()) right(k, VIEW_LABEL[k], Math.round(tw(VIEW_LABEL[k]) * 7 + 22));
+    add(`<div class="lb" style="position:absolute;left:${x - 34}px;top:15px">视角</div>`);
   }
-  add(`<div class="lb" style="position:absolute;right:16px;top:36px;letter-spacing:1px;font-size:7.5px">DRAG TO ORBIT · 1–5 VIEWS · I ISOLATE · T TRACE · SPACE PAUSE</div>`);
+  add(`<div class="lb" style="position:absolute;right:16px;top:36px;letter-spacing:1px;font-size:7.5px">拖动旋转 · 1–5 切换视角 · I 单腿 · T 足迹 · 空格 暂停</div>`);
 
   // ------------------------------------------------------------ title block, specs and live readings, top left
-  add(`<div style="position:absolute;left:34px;top:50px;font-size:31px;font-weight:500;letter-spacing:.6px;line-height:1">STRANDBEEST <span style="color:${C.accent}">SB-10</span></div>`);
-  add(`<div class="lb" style="position:absolute;left:35px;top:88px;color:${C.dark};font-size:8.5px;letter-spacing:1.6px">WIND-POWERED WALKING MACHINE · JANSEN LINKAGE</div>`);
-  add(`<div style="position:absolute;left:35px;top:110px;display:grid;grid-template-columns:96px auto;row-gap:6px">${SPECS.map(([k, v]) => `<span class="lb">${k}:</span><span class="vl">${v}</span>`).join('')}
+  add(`<div style="position:absolute;left:34px;top:50px;font-size:31px;font-weight:500;letter-spacing:.6px;line-height:1">仿生兽 <span style="color:${C.accent}">SB-10</span></div>`);
+  add(`<div class="lb" style="position:absolute;left:35px;top:88px;color:${C.dark};font-size:8.5px;letter-spacing:1.6px">风力驱动步行机 · 扬森连杆机构</div>`);
+  add(`<div style="position:absolute;left:35px;top:110px;display:grid;grid-template-columns:96px auto;row-gap:6px">${SPECS.map(([k, v]) => `<span class="lb">${k}：</span><span class="vl">${v}</span>`).join('')}
     <span style="grid-column:1/3;height:1px;background:${C.line};margin:3px 0"></span>
-    <span class="lb">WIND:</span><span class="vl mono" data-k="wind"></span>
-    <span class="lb">CRANK:</span><span class="vl mono" data-k="rpm"></span>
-    <span class="lb">GROUND SPEED:</span><span class="vl mono" data-k="speed"></span>
-    <span class="lb">FEET ON SAND:</span><span class="vl mono" data-k="feet"></span></div>`);
+    <span class="lb">风速：</span><span class="vl mono" data-k="wind"></span>
+    <span class="lb">曲轴：</span><span class="vl mono" data-k="rpm"></span>
+    <span class="lb">行进速度：</span><span class="vl mono" data-k="speed"></span>
+    <span class="lb">着地脚数：</span><span class="vl mono" data-k="feet"></span></div>`);
 
   // ------------------------------------------------------------ the holy numbers, left
   const HN = {x: 34, y: 368, w: 262, h: 352};
   add(`<div class="pn" style="left:${HN.x}px;top:${HN.y}px;width:${HN.w}px;height:${HN.h}px"></div>`);
-  add(`<div class="hd" style="position:absolute;left:${HN.x + 12}px;top:${HN.y + 11}px"><i>›››</i>THE ELEVEN HOLY NUMBERS</div>`);
-  add(`<div class="lb" style="position:absolute;left:${HN.x + 12}px;top:${HN.y + 26}px;font-size:7px">LINK LENGTHS · JANSEN 1990 · UNITS ≈ CM</div>`);
+  add(`<div class="hd" style="position:absolute;left:${HN.x + 12}px;top:${HN.y + 11}px"><i>›››</i>十一个“神圣数字”</div>`);
+  add(`<div class="lb" style="position:absolute;left:${HN.x + 12}px;top:${HN.y + 26}px;font-size:7px">连杆长度 · 扬森 1990 · 单位 ≈ 厘米</div>`);
   const rows = {};
   TABLE.forEach((k, i) => {
     const y = HN.y + 46 + i * 21 + (i >= 11 ? 10 : 0);
@@ -117,25 +120,25 @@ export function createConsole(app) {
       <span style="flex:1;height:5px;background:rgba(110,98,78,.14);position:relative"><span data-r="bar" style="position:absolute;left:0;top:0;bottom:0;width:${((HOLY[k] / 66) * 100).toFixed(1)}%;background:${C.faint}"></span></span></div>`);
   });
   add(`<div style="position:absolute;left:${HN.x + 12}px;top:${HN.y + 46 + 11 * 21 + 1}px;width:${HN.w - 24}px;height:0;border-top:1px dashed ${C.line}"></div>`);
-  add(`<div class="lb" style="position:absolute;left:${HN.x + 12}px;top:${HN.y + HN.h - 18}px;font-size:7px">l, m · THE CRANK AND ITS AXLE OFFSET</div>`);
+  add(`<div class="lb" style="position:absolute;left:${HN.x + 12}px;top:${HN.y + HN.h - 18}px;font-size:7px">l, m · 曲柄及其轴心偏距</div>`);
 
   // ------------------------------------------------------------ leg linkage, top right
   const LP = {x: 1300, y: 52, w: 272, h: 398};
   add(`<div class="pn" style="left:${LP.x}px;top:${LP.y}px;width:${LP.w}px;height:${LP.h}px"></div>`);
-  add(`<div class="hd" style="position:absolute;left:${LP.x + 12}px;top:${LP.y + 11}px"><i>›››</i>LEG LINKAGE · LEG 01F</div>`);
+  add(`<div class="hd" style="position:absolute;left:${LP.x + 12}px;top:${LP.y + 11}px"><i>›››</i>腿部连杆 · 01F 号腿</div>`);
   const link = add(`<svg style="position:absolute;left:${LP.x + 12}px;top:${LP.y + 30}px" width="248" height="290"></svg>`);
   add(`<div style="position:absolute;left:${LP.x + 12}px;top:${LP.y + 326}px;width:${LP.w - 24}px;display:grid;grid-template-columns:1fr 1fr;row-gap:5px">
-    <span class="lb">STANCE</span><span class="vl mono" style="text-align:right">155° OF 360°</span>
-    <span class="lb">STRIDE</span><span class="vl mono" style="text-align:right">672 mm</span>
-    <span class="lb">FOOT LIFT</span><span class="vl mono" style="text-align:right">268 mm</span>
-    <span class="lb">CRANK ANGLE</span><span class="vl mono" style="text-align:right" data-k="crank"></span></div>`);
+    <span class="lb">着地相位</span><span class="vl mono" style="text-align:right">155° / 360°</span>
+    <span class="lb">步幅</span><span class="vl mono" style="text-align:right">672 mm</span>
+    <span class="lb">抬脚高度</span><span class="vl mono" style="text-align:right">268 mm</span>
+    <span class="lb">曲柄角</span><span class="vl mono" style="text-align:right" data-k="crank"></span></div>`);
 
   // ------------------------------------------------------------ wind and drive, right
   const WP = {x: 1300, y: 462, w: 272, h: 258};
   add(`<div class="pn" style="left:${WP.x}px;top:${WP.y}px;width:${WP.w}px;height:${WP.h}px"></div>`);
-  add(`<div class="hd" style="position:absolute;left:${WP.x + 12}px;top:${WP.y + 11}px"><i>›››</i>WIND · DRIVE TRAIN</div>`);
+  add(`<div class="hd" style="position:absolute;left:${WP.x + 12}px;top:${WP.y + 11}px"><i>›››</i>风力 · 传动系统</div>`);
   const SL = {x: WP.x + 16, y: WP.y + 54, w: WP.w - 32};
-  add(`<div class="lb" style="position:absolute;left:${SL.x}px;top:${SL.y - 18}px">WIND SPEED</div>`);
+  add(`<div class="lb" style="position:absolute;left:${SL.x}px;top:${SL.y - 18}px">风速</div>`);
   const windVal = add(`<div class="vl mono" style="position:absolute;right:${1600 - (SL.x + SL.w)}px;top:${SL.y - 20}px;color:${C.accent}"></div>`);
   add(`<div style="position:absolute;left:${SL.x}px;top:${SL.y}px;width:${SL.w}px;height:3px;background:rgba(110,98,78,.22)"></div>`);
   const fill = add(`<div style="position:absolute;left:${SL.x}px;top:${SL.y}px;height:3px;background:${C.accent}"></div>`);
@@ -143,34 +146,34 @@ export function createConsole(app) {
   add(`<svg style="position:absolute;left:${SL.x}px;top:${SL.y + 8}px" width="${SL.w}" height="14">${[0, 4, 8, 12, 16].map((v) => `<line x1="${(v / WIND_MAX) * SL.w}" x2="${(v / WIND_MAX) * SL.w}" y1="0" y2="4" stroke="${C.dark}" stroke-width=".8"/><text x="${Math.min(SL.w - 8, Math.max(4, (v / WIND_MAX) * SL.w))}" y="12" font-size="6.5" text-anchor="middle" fill="${C.mute}">${v}${v === 16 ? ' m/s' : ''}</text>`).join('')}</svg>`);
   const windHist = add(`<svg style="position:absolute;left:${SL.x}px;top:${SL.y + 34}px" width="${SL.w}" height="58"></svg>`);
   add(`<div style="position:absolute;left:${SL.x}px;top:${SL.y + 102}px;width:${SL.w}px;display:grid;grid-template-columns:1fr auto;row-gap:5px">
-    <span class="lb">SAIL LOAD</span><span class="vl mono" data-k="load"></span>
-    <span class="lb">CRANKSHAFT</span><span class="vl mono" data-k="rpm2"></span>
-    <span class="lb">STEPS / MIN</span><span class="vl mono" data-k="steps"></span>
-    <span class="lb">DISTANCE WALKED</span><span class="vl mono" data-k="dist"></span></div>`);
+    <span class="lb">帆面载荷</span><span class="vl mono" data-k="load"></span>
+    <span class="lb">曲轴转速</span><span class="vl mono" data-k="rpm2"></span>
+    <span class="lb">步数 / 分</span><span class="vl mono" data-k="steps"></span>
+    <span class="lb">行走距离</span><span class="vl mono" data-k="dist"></span></div>`);
 
   // ------------------------------------------------------------ bottom strip: contact chart, crankshaft, ride
   const BY = 734;
   const BH = 154;
   add(`<div class="pn" style="left:34px;top:${BY}px;width:960px;height:${BH}px"></div>`);
-  add(`<div class="hd" style="position:absolute;left:46px;top:${BY + 11}px"><i>›››</i>FOOT CONTACT · 20 LEGS · LAST 3 S</div>`);
-  add(`<div class="lb" style="position:absolute;left:760px;top:${BY + 12}px"><span style="display:inline-block;width:14px;height:6px;background:${C.dark};vertical-align:middle;margin-right:6px"></span>ON SAND <span style="display:inline-block;width:14px;height:6px;background:${C.accent};vertical-align:middle;margin:0 6px 0 14px"></span>LEG 01F</div>`);
+  add(`<div class="hd" style="position:absolute;left:46px;top:${BY + 11}px"><i>›››</i>脚部着地 · 20 条腿 · 最近 3 秒</div>`);
+  add(`<div class="lb" style="position:absolute;left:760px;top:${BY + 12}px"><span style="display:inline-block;width:14px;height:6px;background:${C.dark};vertical-align:middle;margin-right:6px"></span>着地 <span style="display:inline-block;width:14px;height:6px;background:${C.accent};vertical-align:middle;margin:0 6px 0 14px"></span>01F 号腿</div>`);
   const gait = add(`<svg style="position:absolute;left:46px;top:${BY + 30}px" width="936" height="116"></svg>`);
 
   add(`<div class="pn" style="left:1002px;top:${BY}px;width:276px;height:${BH}px"></div>`);
-  add(`<div class="hd" style="position:absolute;left:1014px;top:${BY + 11}px"><i>›››</i>CRANKSHAFT · 10 THROWS</div>`);
+  add(`<div class="hd" style="position:absolute;left:1014px;top:${BY + 11}px"><i>›››</i>曲轴 · 10 个曲拐</div>`);
   const crank = add(`<svg style="position:absolute;left:1012px;top:${BY + 26}px" width="124" height="124"></svg>`);
   add(`<div style="position:absolute;left:1142px;top:${BY + 34}px;width:126px;display:flex;flex-direction:column;gap:6px">
-    <div><div class="lb">PHASE STEP</div><div class="vl mono">36.0°</div></div>
-    <div><div class="lb">THROW RADIUS</div><div class="vl mono">m = 15.0</div></div>
-    <div><div class="lb">THROW 01 AT</div><div class="vl mono" data-k="throw"></div></div>
-    <div><div class="lb">WAVE</div><div class="vl mono">HEAD → TAIL</div></div></div>`);
+    <div><div class="lb">相位差</div><div class="vl mono">36.0°</div></div>
+    <div><div class="lb">曲拐半径</div><div class="vl mono">m = 15.0</div></div>
+    <div><div class="lb">01 号曲拐</div><div class="vl mono" data-k="throw"></div></div>
+    <div><div class="lb">步态波</div><div class="vl mono">头 → 尾</div></div></div>`);
 
   add(`<div class="pn" style="left:1286px;top:${BY}px;width:286px;height:${BH}px"></div>`);
-  add(`<div class="hd" style="position:absolute;left:1298px;top:${BY + 11}px"><i>›››</i>RIDE HEIGHT · FOOT LIFT</div>`);
+  add(`<div class="hd" style="position:absolute;left:1298px;top:${BY + 11}px"><i>›››</i>车身起伏 · 抬脚</div>`);
   const ride = add(`<svg style="position:absolute;left:1296px;top:${BY + 28}px" width="268" height="96"></svg>`);
   add(`<div style="position:absolute;left:1298px;top:${BY + 128}px;width:262px;display:flex;justify-content:space-between">
-    <span class="lb"><b style="color:${C.accent}">—</b> FOOT 01F <b class="mono" style="color:${C.ink}" data-k="lift"></b></span>
-    <span class="lb"><b style="color:${C.ink}">—</b> BODY <b class="mono" style="color:${C.ink}" data-k="body"></b></span></div>`);
+    <span class="lb"><b style="color:${C.accent}">—</b> 01F 脚 <b class="mono" style="color:${C.ink}" data-k="lift"></b></span>
+    <span class="lb"><b style="color:${C.ink}">—</b> 车身 <b class="mono" style="color:${C.ink}" data-k="body"></b></span></div>`);
 
   // ------------------------------------------------------------ overlays: callouts, leg labels, the pointer
   const callG = add(`<div data-callouts style="position:absolute;inset:0"></div>`);
@@ -268,7 +271,7 @@ export function createConsole(app) {
           const lit = s.rows[k] === 2;
           h += `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="5.6" fill="${lit ? C.accent : '#f3eee3'}" stroke="${lit ? C.accent : C.line}" stroke-width=".8"/><text x="${mx.toFixed(1)}" y="${(my + 2.6).toFixed(1)}" font-size="7.5" font-weight="700" text-anchor="middle" fill="${lit ? '#f6f1e6' : C.dark}" font-family="JetBrains Mono">${k}</text>`;
         }
-        h += `<text x="244" y="${LY(-91.83) - 6}" font-size="6.5" text-anchor="end" fill="${C.mute}">WALK →</text>`;
+        h += `<text x="244" y="${LY(-91.83) - 6}" font-size="6.5" text-anchor="end" fill="${C.mute}">行进 →</text>`;
         link.innerHTML = h;
       }
 
@@ -283,7 +286,7 @@ export function createConsole(app) {
         const W = SL.w;
         let p = '';
         s.windHist.forEach((w, i) => (p += `${i ? 'L' : 'M'}${((i / (s.windHist.length - 1)) * W).toFixed(1)} ${(54 - (w / WIND_MAX) * 50).toFixed(1)}`));
-        windHist.innerHTML = `<rect x="0" y="0" width="${W}" height="56" fill="rgba(110,98,78,.06)"/>${[4, 8, 12].map((v) => `<line x1="0" x2="${W}" y1="${54 - (v / WIND_MAX) * 50}" y2="${54 - (v / WIND_MAX) * 50}" stroke="${C.faint}" stroke-width=".5" stroke-dasharray="2 3"/>`).join('')}<path d="${p} L${W} 56 L0 56 Z" fill="rgba(208,89,42,.12)"/><path d="${p}" fill="none" stroke="${C.accent}" stroke-width="1.4"/><text x="2" y="9" font-size="6.5" fill="${C.mute}">LAST 12 S</text>`;
+        windHist.innerHTML = `<rect x="0" y="0" width="${W}" height="56" fill="rgba(110,98,78,.06)"/>${[4, 8, 12].map((v) => `<line x1="0" x2="${W}" y1="${54 - (v / WIND_MAX) * 50}" y2="${54 - (v / WIND_MAX) * 50}" stroke="${C.faint}" stroke-width=".5" stroke-dasharray="2 3"/>`).join('')}<path d="${p} L${W} 56 L0 56 Z" fill="rgba(208,89,42,.12)"/><path d="${p}" fill="none" stroke="${C.accent}" stroke-width="1.4"/><text x="2" y="9" font-size="6.5" fill="${C.mute}">最近 12 秒</text>`;
       }
 
       // contact chart: a row per leg, ink where the foot is on the sand; the wave runs down the rows
@@ -298,7 +301,7 @@ export function createConsole(app) {
           h += `<text x="0" y="${y + 4.4}" font-size="5.6" fill="${C.mute}" font-family="JetBrains Mono">${String((r % 10) + 1).padStart(2, '0')}${r < 10 ? 'F' : 'B'}</text>`;
           for (const [a, b] of row) h += `<rect x="${(x0 + a * (W - x0)).toFixed(1)}" y="${y}" width="${Math.max(0.8, (b - a) * (W - x0)).toFixed(1)}" height="${rowH - 1.4}" fill="${hero ? C.accent : C.dark}" opacity="${hero ? 1 : 0.78}"/>`;
         });
-        h += `<line x1="${W}" x2="${W}" y1="0" y2="112" stroke="${C.accent}" stroke-width="1"/><text x="${W - 3}" y="114" font-size="6" text-anchor="end" fill="${C.mute}">NOW</text>`;
+        h += `<line x1="${W}" x2="${W}" y1="0" y2="112" stroke="${C.accent}" stroke-width="1"/><text x="${W - 3}" y="114" font-size="6" text-anchor="end" fill="${C.mute}">现在</text>`;
         gait.innerHTML = h;
       }
 
@@ -329,7 +332,7 @@ export function createConsole(app) {
         let pb = '';
         s.liftHist.forEach((v, i) => (pf += `${i ? 'L' : 'M'}${((i / (s.liftHist.length - 1)) * W).toFixed(1)} ${Y(v).toFixed(1)}`));
         s.bodyHist.forEach((v, i) => (pb += `${i ? 'L' : 'M'}${((i / (s.bodyHist.length - 1)) * W).toFixed(1)} ${(Y(150) - v * 0.6).toFixed(1)}`));
-        ride.innerHTML = `${[0, 100, 200, 300].map((v) => `<line x1="18" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="${C.faint}" stroke-width=".5" stroke-dasharray="2 3"/><text x="0" y="${Y(v) + 2}" font-size="6" fill="${C.mute}" font-family="JetBrains Mono">${v}</text>`).join('')}<path d="${pf}" fill="none" stroke="${C.accent}" stroke-width="1.5" transform="translate(18 0) scale(${(W - 18) / W} 1)"/><path d="${pb}" fill="none" stroke="${C.ink}" stroke-width="1.5" transform="translate(18 0) scale(${(W - 18) / W} 1)"/><text x="${W}" y="${Y(150) - 5}" font-size="6" text-anchor="end" fill="${C.mute}">BODY LEVEL</text>`;
+        ride.innerHTML = `${[0, 100, 200, 300].map((v) => `<line x1="18" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="${C.faint}" stroke-width=".5" stroke-dasharray="2 3"/><text x="0" y="${Y(v) + 2}" font-size="6" fill="${C.mute}" font-family="JetBrains Mono">${v}</text>`).join('')}<path d="${pf}" fill="none" stroke="${C.accent}" stroke-width="1.5" transform="translate(18 0) scale(${(W - 18) / W} 1)"/><path d="${pb}" fill="none" stroke="${C.ink}" stroke-width="1.5" transform="translate(18 0) scale(${(W - 18) / W} 1)"/><text x="${W}" y="${Y(150) - 5}" font-size="6" text-anchor="end" fill="${C.mute}">车身基准</text>`;
       }
 
       // views and toggles

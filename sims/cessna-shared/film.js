@@ -155,15 +155,15 @@ export function makeCursor(ui) {
 // ------------------------------------------------------------ the labels: parts of the right gear, in the gear's frame
 const V3 = THREE.Vector3;
 const PARTS = [
-  {name: 'HYDRAULIC ACTUATOR', sub: 'EXTENDS / RETRACTS THE GEAR', at: () => new V3(0, 0.06, -0.42)},
-  {name: 'MAIN PLATE', sub: 'AIRFRAME ATTACHMENT', at: () => new V3(0.36, 0.0, 0.08)},
-  {name: 'ROD-END CONNECTOR', sub: 'RUNS IN THE PLATE SLOT', at: (m) => new V3(0, 0.06, 0.32 - m.stroke * G.stroke)},
-  {name: 'GEAR RACK', sub: 'ONE RACK, FORE AND AFT', at: (m) => new V3(0, -0.055, 0.12 - m.stroke * G.stroke)},
-  {name: 'PINION', sub: '32 TEETH, 4 MM MODULE', at: () => new V3(0, G.shaftY - G.pinionR * 0.6, 0)},
-  {name: 'ROTARY OUTPUT SHAFT', sub: 'DRIVES BOTH SIDES', at: () => new V3(-0.16, G.shaftY, 0)},
-  {name: 'CLEVIS JOINT', sub: 'TRANSFERS ROTATION ONLY', at: () => J.clone()},
-  {name: 'SIDE TUBE', sub: 'SPINS ABOUT ITS AXIS', at: () => J.clone().addScaledVector(AXIS, 0.17)},
-  {name: 'SPRING LEG', sub: 'STEEL, FLEXES ON TOUCHDOWN', at: (m) => E0.clone().addScaledVector(LEG0, 0.22).sub(J).applyAxisAngle(AXIS, m.stroke * Math.PI).add(J)},
+  {name: '液压作动筒', sub: '放下 / 收起起落架', at: () => new V3(0, 0.06, -0.42)},
+  {name: '主安装板', sub: '与机体连接', at: () => new V3(0.36, 0.0, 0.08)},
+  {name: '杆端接头', sub: '在安装板槽内滑动', at: (m) => new V3(0, 0.06, 0.32 - m.stroke * G.stroke)},
+  {name: '齿条', sub: '一根齿条，前后移动', at: (m) => new V3(0, -0.055, 0.12 - m.stroke * G.stroke)},
+  {name: '小齿轮', sub: '32 齿，模数 4 MM', at: () => new V3(0, G.shaftY - G.pinionR * 0.6, 0)},
+  {name: '旋转输出轴', sub: '同时驱动左右两侧', at: () => new V3(-0.16, G.shaftY, 0)},
+  {name: 'U 形叉接头', sub: '只传递转动', at: () => J.clone()},
+  {name: '侧管', sub: '绕自身轴线旋转', at: () => J.clone().addScaledVector(AXIS, 0.17)},
+  {name: '弹簧支柱', sub: '钢制，接地时弯曲缓冲', at: (m) => E0.clone().addScaledVector(LEG0, 0.22).sub(J).applyAxisAngle(AXIS, m.stroke * Math.PI).add(J)},
 ];
 export function makeLabels(st) {
   return (m, o) => {

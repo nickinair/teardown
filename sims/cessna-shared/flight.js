@@ -12,42 +12,42 @@ export const V_MAX = 14;
 export const SEQ = {
   takeoff: {
     dur: 5,
-    from: 'RUNWAY',
-    to: 'GEAR UP',
+    from: '跑道',
+    to: '收起',
     stroke: (t) => ss(2.3, 4.5, t),
     height: (t) => H_MAX * Math.pow(ss(1.9, 5.0, t), 1.25),
     speed: (t) => V_MAX * ss(0, 2.0, t),
     phases: [
-      [0, 'RUNWAY'],
-      [0.6, 'TAKEOFF ROLL'],
-      [1.9, 'LIFT OFF'],
-      [2.3, 'ACTUATOR STROKES AFT'],
-      [3.0, 'RACK TURNS THE PINION'],
-      [3.6, 'SIDE TUBES SPIN THE LEGS UP'],
-      [4.5, 'GEAR UP & LOCKED'],
+      [0, '跑道滑行'],
+      [0.6, '起飞滑跑'],
+      [1.9, '离地'],
+      [2.3, '作动筒向后推动'],
+      [3.0, '齿条带动小齿轮'],
+      [3.6, '侧管旋转，支柱收起'],
+      [4.5, '起落架收起并锁定'],
     ],
   },
   landing: {
     dur: 7,
-    from: 'GEAR UP',
-    to: 'RUNWAY',
+    from: '收起',
+    to: '跑道',
     stroke: (t) => 1 - ss(0.6, 3.0, t),
     height: (t) => H_MAX * (1 - ss(0, 5.2, t)),
     speed: (t) => V_MAX * (1 - ss(5.2, 7.0, t)),
     phases: [
-      [0, 'GEAR DOWN SELECTED'],
-      [0.6, 'ACTUATOR STROKES FORWARD'],
-      [1.3, 'SIDE TUBES SPIN THE LEGS DOWN'],
-      [3.0, 'GEAR DOWN & LOCKED'],
-      [5.0, 'TOUCHDOWN'],
-      [5.5, 'ROLLOUT'],
+      [0, '选择放下起落架'],
+      [0.6, '作动筒向前推动'],
+      [1.3, '侧管旋转，支柱放下'],
+      [3.0, '起落架放下并锁定'],
+      [5.0, '接地'],
+      [5.5, '着陆滑跑'],
     ],
   },
 };
 export const phaseAt = (seq, t) => SEQ[seq].phases.filter(([a]) => a <= t).pop()[1];
 /** the mechanism state chip: [title, sub, colour key] */
 export const stateAt = (stroke, height) => {
-  if (stroke < 0.002) return height < 0.01 ? ['Gear down & locked', 'ON THE RUNWAY', 'ok'] : ['Gear down & locked', `AIRBORNE · ${height.toFixed(2)} M`, 'ok'];
-  if (stroke > 0.998) return ['Gear up & locked', `AIRBORNE · ${height.toFixed(2)} M`, 'ok'];
-  return ['In transit', height < 0.01 ? 'ON THE RUNWAY' : `AIRBORNE · ${height.toFixed(2)} M`, 'move'];
+  if (stroke < 0.002) return height < 0.01 ? ['起落架放下并锁定', '在跑道上', 'ok'] : ['起落架放下并锁定', `空中 · 高 ${height.toFixed(2)} M`, 'ok'];
+  if (stroke > 0.998) return ['起落架收起并锁定', `空中 · 高 ${height.toFixed(2)} M`, 'ok'];
+  return ['收放中', height < 0.01 ? '在跑道上' : `空中 · 高 ${height.toFixed(2)} M`, 'move'];
 };

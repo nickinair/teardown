@@ -1,0 +1,142 @@
+<title>机器拆解馆</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="三台真实机器的交互式 3D 拆解：V8 发动机、塞斯纳 337 主起落架、仿生兽 SB-10。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: learning how real machines move
+   IDEA a workshop's specimen catalogue: each machine on its own plate, in the colours of its own simulator
+   PICTURE the three live renders, large, as the gallery itself
+   COLOUR white ground, near-black ink; each plate takes its machine's ground and accent (grey/red, sand/orange, dune/burnt orange)
+   TYPE Noto Sans SC 900 display + Noto Sans SC 400/500 text
+   LAYOUT laptop: title row, then three plates side by side; phone: title, plates stacked, then how-to and the worked check */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1113);--ink:light-dark(#121417,#eef0f2);--mute:light-dark(#5d636b,#a3a9b1);--line:light-dark(#e3e5e8,#2a2e33);--soft:light-dark(#f4f5f6,#181b1e)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans SC",-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{padding-block:clamp(28px,5vw,64px) clamp(20px,3vw,36px)}
+.head{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,4vw,64px);align-items:end}
+h1{margin:0;font-size:clamp(34px,5.2vw,56px);line-height:1.08;font-weight:900;letter-spacing:-.02em}
+.lede{margin:0;font-size:17px;color:var(--mute);max-width:34em}
+.lede b{color:var(--ink);font-weight:500}
+.plates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.6vw,20px)}
+.plate{display:flex;flex-direction:column;border-radius:18px;overflow:hidden;background:var(--g);color:#16181b;text-decoration:none;transition:transform .25s cubic-bezier(.16,1,.3,1),box-shadow .25s}
+.plate:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(20,22,26,.12)}
+.plate:focus-visible{outline:3px solid var(--a);outline-offset:3px}
+.shot{aspect-ratio:4/3;overflow:hidden;position:relative}
+.shot img{width:100%;height:100%;object-fit:cover;display:block}
+.tag{position:absolute;left:14px;top:14px;font-size:13px;font-weight:500;padding:3px 10px;border-radius:12px;background:rgba(255,255,255,.82);color:#16181b}
+.body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:12px;flex:1;border-top:1px solid rgba(0,0,0,.06)}
+.body h2{margin:0;font-size:24px;line-height:1.2;font-weight:900;letter-spacing:-.01em}
+.body p{margin:0;font-size:15px;line-height:1.7;color:#3c4046}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:auto}
+.figs div{background:rgba(255,255,255,.6);border-radius:10px;padding:8px 10px}
+.figs b{display:block;font-size:19px;font-weight:700;line-height:1.2;color:var(--a);white-space:nowrap}
+.figs span{display:block;font-size:13px;color:#5d636b}
+.go{display:flex;justify-content:space-between;align-items:center;height:46px;padding:0 16px;border-radius:23px;background:#16181b;color:#fff;font-weight:700;font-size:15px}
+.go i{font-style:normal;font-size:18px;transition:transform .25s cubic-bezier(.16,1,.3,1)}
+.plate:hover .go i{transform:translateX(4px)}
+section.band{padding-block:clamp(36px,5vw,72px)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:clamp(20px,4vw,64px)}
+h3{margin:0;font-size:28px;line-height:1.2;font-weight:900;letter-spacing:-.01em}
+.side{margin:10px 0 0;color:var(--mute)}
+.how{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none}
+.how li{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:grid;grid-template-columns:40px minmax(0,1fr);gap:4px 14px}
+.how svg{grid-row:span 2;width:40px;height:40px}
+.how b{font-size:16px}
+.how span{font-size:14px;color:var(--mute);line-height:1.6}
+.check{background:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.sum{display:grid;grid-template-columns:max-content max-content minmax(0,1fr);gap:12px 28px;margin:18px 0 0}
+.sum div{border-left:3px solid #e3562a;padding:2px 0 2px 14px}
+.sum b{display:block;font-size:clamp(22px,2.6vw,30px);font-weight:900;line-height:1.2;white-space:nowrap}
+.sum div:last-child b{white-space:normal}
+.sum span{font-size:14px;color:var(--mute)}
+.check p{margin:0 0 12px;max-width:40em}
+footer.band{padding-block:28px calc(28px + env(safe-area-inset-bottom,0px));font-size:13px;color:var(--mute)}
+footer p{margin:0 0 6px}
+footer a{color:inherit}
+@media(max-width:980px){.plates{grid-template-columns:minmax(0,1fr)}.plate{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}.shot{aspect-ratio:auto;min-height:300px}.body{border-top:0}}
+@media(max-width:760px){.head,.cols{grid-template-columns:minmax(0,1fr)}.plate{display:flex}.shot{aspect-ratio:4/3;min-height:0}.how{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.sum{grid-template-columns:minmax(0,1fr)}.body h2{font-size:22px}}
+@media(prefers-reduced-motion:reduce){.plate,.go i{transition:none}.plate:hover{transform:none}}
+</style>
+
+<header class="band">
+  <div class="wrap head">
+    <h1>拆开看<br>三台机器怎么动起来</h1>
+    <p class="lede">每台机器都是一个可以动手拆的 3D 模型。它会先 <b>自己演示一遍</b>，你随时可以接管：换视角、剖开外壳、拖动滑块，旁边的读数跟着零件一起变。</p>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap plates">
+    <a class="plate" href="v8.html" style="--g:#ecedef;--a:#d6182b">
+      <div class="shot"><img src="v8.jpg" alt="V8 发动机的 3D 模型：两列气缸成 90° 夹角，前端是正时齿轮和飞轮" width="950" height="713"><span class="tag">内燃机</span></div>
+      <div class="body">
+        <h2>V8 四冲程发动机</h2>
+        <p>透明缸套里能看到混合气被压缩、点燃、推下活塞。点火顺序 1-8-4-3-6-5-7-2，可以挑任意一缸跟踪它的压力和气门。</p>
+        <div class="figs"><div><b>8 缸</b><span>两列 90°</span></div><div><b>5.8 L</b><span>排量</span></div><div><b>10.2</b><span>压缩比</span></div></div>
+        <span class="go">进入拆解<i>→</i></span>
+      </div>
+    </a>
+    <a class="plate" href="cessna.html" style="--g:#f2e6d2;--a:#e3562a">
+      <div class="shot"><img src="cessna.jpg" alt="塞斯纳 337 主起落架的 3D 模型：安装板下的作动筒、齿条和两条橙色弹簧支柱" width="950" height="713"><span class="tag">航空机构</span></div>
+      <div class="body">
+        <h2>塞斯纳 337 主起落架</h2>
+        <p>起飞时一根齿条推着小齿轮转半圈，两条支柱同时翻起收进机身；着陆前再放下锁定。可以拖时间轴逐帧看。</p>
+        <div class="figs"><div><b>32 齿</b><span>小齿轮</span></div><div><b>201 mm</b><span>齿条行程</span></div><div><b>180°</b><span>支柱转角</span></div></div>
+        <span class="go">进入拆解<i>→</i></span>
+      </div>
+    </a>
+    <a class="plate" href="strandbeest.html" style="--g:#e9e2d6;--a:#d0592a">
+      <div class="shot"><img src="strandbeest.jpg" alt="仿生兽 SB-10 的 3D 模型：十面白帆下，二十条杆件组成的腿站在沙滩上" width="1175" height="881"><span class="tag">连杆机构</span></div>
+      <div class="body">
+        <h2>仿生兽 SB-10</h2>
+        <p>泰奥·扬森的风力步行机。风推动帆，帆转动曲轴，20 条连杆腿轮流踩沙。调风速，看它加快、减慢，直到停下。</p>
+        <div class="figs"><div><b>20 条</b><span>腿</span></div><div><b>11 根</b><span>每腿杆件</span></div><div><b>0</b><span>电机</span></div></div>
+        <span class="go">进入拆解<i>→</i></span>
+      </div>
+    </a>
+  </div>
+</main>
+
+<section class="band">
+  <div class="wrap cols">
+    <div>
+      <h3>怎么玩</h3>
+      <p class="side">手机竖屏是精简版：上面看机器，下面点按钮、看读数。电脑上或手机横屏，可以看到完整控制台。</p>
+    </div>
+    <ul class="how">
+      <li><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#d6182b" opacity=".12"/><path d="M15 12l14 8-14 8z" fill="#d6182b"/></svg><b>先看自动导览</b><span>打开后它会自己换视角、剖开、讲解，循环播放。</span></li>
+      <li><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#e3562a" opacity=".14"/><path d="M17 11v13l-3-3-2 2 7 7 8-6v-7l-7-2v-4z" fill="#e3562a"/></svg><b>点一下就接管</b><span>任意点按、拖动或缩放都会把控制权交给你，25 秒不动又回到导览。</span></li>
+      <li><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#3d8fe0" opacity=".14"/><path d="M10 20a10 10 0 0 1 18-6M30 20a10 10 0 0 1-18 6" fill="none" stroke="#3d8fe0" stroke-width="2.4" stroke-linecap="round"/><path d="M29 9v6h-6M11 31v-6h6" fill="none" stroke="#3d8fe0" stroke-width="2.4" stroke-linecap="round"/></svg><b>拖动旋转，双指缩放</b><span>在机器画面上单指拖动绕着看，双指捏合拉近拉远。</span></li>
+      <li><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#2fa36b" opacity=".14"/><rect x="12" y="14" width="16" height="12" rx="2" fill="none" stroke="#2fa36b" stroke-width="2.4"/><path d="M20 14v12" stroke="#2fa36b" stroke-width="2.4"/></svg><b>剖开、隔离、透视</b><span>每台机器都有剖切和单独显示，正在工作的那个零件会被打开。</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band check">
+  <div class="wrap cols">
+    <div>
+      <h3>屏幕上的数字<br>都对得上</h3>
+    </div>
+    <div>
+      <p>每台机器只有一个输入：V8 是曲轴转角，起落架是齿条行程，仿生兽是风速。所有零件的位置、所有图表和读数，都由同一个函数从这个输入算出来，所以画面和数字不会互相矛盾。拿起落架核对一下：</p>
+      <div class="sum">
+        <div><b>32 × 4 mm</b><span>齿数 × 模数</span></div>
+        <div><b>= 128 mm</b><span>节圆直径</span></div>
+        <div><b>π × 128 ÷ 2 ≈ 201 mm</b><span>半圈，正好是齿条行程</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    <p>用 teardown 技能制作：几何体全部由代码生成，尺寸取自真实机器。仿生兽的连杆长度来自泰奥·扬森公开的“神圣数字”。</p>
+    <p>运行时、帧捕获和音效引擎来自 <a href="https://github.com/whaleyxbt/claude-motion">whaleyxbt/claude-motion</a>（MIT）。预览图为软件渲染截图，在真实显卡上材质会更亮。</p>
+  </div>
+</footer>

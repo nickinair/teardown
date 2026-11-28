@@ -293,7 +293,9 @@ export function createKidPage(o) {
     const [W, H] = [stage.clientWidth, stage.clientHeight];
     let lines = '';
     const seen = new Set();
-    for (const l of list) {
+    const placed = [];
+    // a narrow stage (a phone) shows at most three labels at once
+    for (const l of W < 520 ? list.slice(0, 3) : list) {
       seen.add(l.id);
       let el = tags.get(l.id);
       if (!el) {
@@ -317,6 +319,10 @@ export function createKidPage(o) {
       let ly = y + dy - h / 2;
       lx = Math.min(W - w - 8, Math.max(8, lx));
       ly = Math.min(H - h - 54, Math.max(52, ly));
+      // nudge clear of the labels already placed: down, then up, a step at a time
+      const hit = (yy) => placed.some((r) => lx < r.x + r.w + 6 && lx + w + 6 > r.x && yy < r.y + r.h + 4 && yy + h + 4 > r.y);
+      for (let k = 1, y0 = ly; hit(ly) && k < 9; k++) ly = Math.min(H - h - 10, Math.max(46, y0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (h + 6)));
+      placed.push({x: lx, y: ly, w, h});
       el.style.opacity = '1';
       el.style.transform = `translate(${lx.toFixed(1)}px, ${ly.toFixed(1)}px)`;
       const ex = dx < 0 ? lx + w : lx;

@@ -8,7 +8,7 @@ import {fileURLToPath} from 'node:url';
 import {DIST, OUT} from '../paths.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const PAGES = {'v8-live': 'v8.html', 'cessna-live': 'cessna.html', 'strandbeest-live': 'strandbeest.html'};
+const PAGES = {'v8-live': 'v8.html', 'cessna-live': 'cessna.html', 'strandbeest-live': 'strandbeest.html', 'keyboard-live': 'keyboard.html'};
 execFileSync(process.execPath, [path.join(HERE, '../sims/build.mjs'), ...Object.keys(PAGES)], {stdio: 'inherit'});
 const SITE = path.join(OUT, 'site');
 fs.mkdirSync(SITE, {recursive: true});
@@ -16,5 +16,5 @@ for (const [name, file] of Object.entries(PAGES)) {
   const html = fs.readFileSync(path.join(DIST, `${name}.html`), 'utf8').replace('<html lang="en">', '<html lang="zh-CN">');
   fs.writeFileSync(path.join(SITE, file), html);
 }
-for (const f of ['index.html', 'v8.jpg', 'cessna.jpg', 'strandbeest.jpg']) fs.copyFileSync(path.join(HERE, f), path.join(SITE, f));
+for (const f of ['index.html', 'v8.jpg', 'cessna.jpg', 'strandbeest.jpg', 'keyboard.jpg']) fs.copyFileSync(path.join(HERE, f), path.join(SITE, f));
 console.log(`→ ${SITE}`);
